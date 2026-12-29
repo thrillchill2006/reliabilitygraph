@@ -1,0 +1,330 @@
+# Postmortems.app — Corpus Source Audit
+
+> **Audit date:** 29 December 2026  
+> **Status:** Preliminary source audit. Full field-missingness statistics, exhaustive duplicate analysis, and source-by-source rights clearance remain open.  
+> **Candidate role:** Conditional primary incident-discovery index for ReliabilityGraph v1.  
+> **Candidate repository:** https://github.com/icco/postmortems  
+> **Published site and JSON index:** https://postmortems.app/ and https://postmortems.app/output/
+
+## 1. Executive decision
+
+Postmortems.app is a compact index of public software incident material. The live Git repository contains **242 UUID-named Markdown records** under the data directory. The website reports **242 postmortems, 111 unique companies, and eight categories**. The records provide useful discovery metadata and links to original incident sources.
+
+It is **not a self-contained archive of 242 complete original incident reports**. The repository stores YAML metadata and a Markdown body. That body may be a short description imported from Dan Luu's index or an expanded narrative produced by the Postmortems.app enrichment workflow. The enrichment workflow fetches linked pages and uses Gemini to generate or expand descriptions. The fetched source HTML is transient in the fetch workflow and is not part of the persisted Postmortem record.
+
+The rights position is mixed. The Postmortems.app repository contains a GNU GPL version 3 license file, but the upstream Dan Luu repository has no declared license in its current GitHub metadata or tree. The original pages linked by individual records are independently hosted works with their own terms. The Postmortems.app record schema does not contain a source-level license or reuse-permission field.
+
+**Decision: conditionally accept Postmortems.app as a discovery and metadata index. Do not treat all 242 descriptions as authoritative primary evidence, and do not bulk redistribute linked source text or narrative descriptions until source-level rights and evidence-quality checks are complete.** Use it to shortlist candidate incidents. For an incident to become evidence in ReliabilityGraph, inspect the original source, establish its reuse status, preserve provenance, and ground claims and relationships in passages from that source.
+
+This is an engineering source audit, not legal advice or a rights clearance.
+
+## 2. Repositories, version, and snapshot
+
+| Item | Audited value |
+|---|---|
+| Candidate repository | https://github.com/icco/postmortems |
+| Default branch | main |
+| Audited Git tree SHA | b784a45d3e5df12fd868fecc6f55c19dcf143776 |
+| Truncated tree response | No |
+| Tracked files under data/ | 242 |
+| Data file format | 242 Markdown files; no tracked JSON files in data/ |
+| Combined size of data Markdown files | 545,634 bytes |
+| Median Markdown file size | 2,532 bytes |
+| Smallest / largest Markdown file | 212 / 4,310 bytes |
+| Files smaller than 500 bytes | 31 |
+| Files smaller than 1,000 bytes | 45 |
+| Website-reported postmortems | 242 |
+| Website-reported unique companies | 111 |
+| Website-reported categories | 8 |
+
+The Git tree was retrieved recursively and was not truncated. Every tracked file in the repository's data directory was a UUID-named Markdown file. The public JSON representation is generated separately and exposed through the website's output index; it is not committed under the data directory. The repository's .gitignore explicitly excludes output/.
+
+ReliabilityGraph was also inspected at main, tree/commit SHA 8cf96869e4bed5f1f5388ad687b51e0ceed11239. Its current docs/STATUS.md records a 19-document local Wikitech snapshot, P6 as active phase, Gate G as provisional REWORK, Gate Q as incomplete, and one verified relation. These are the repository's recorded statuses, not independent reruns of local commands.
+
+## 3. Acquisition and data lineage
+
+### 3.1 Upstream index
+
+The default import source configured in Postmortems.app is:
+
+https://raw.githubusercontent.com/danluu/post-mortems/master/README.md
+
+The current danluu/post-mortems Git tree contains its README as the only data-bearing file. That README is a curated list of entries in a form equivalent to:
+
+[Company](source URL). Short description.
+
+It is therefore a **link-and-summary index**, not a local archive of the original incident-report pages.
+
+### 3.2 Import process
+
+The Postmortems.app importer:
+
+1. Reads the upstream README or an operator-supplied URL/file.
+2. Parses matching one-line Markdown entries using a regular expression.
+3. Extracts the company label, original URL, and short description.
+4. Creates a UUID-named Markdown file with YAML frontmatter and the short description as its body.
+5. Skips entries whose canonical source URL already exists in the local data directory.
+
+The import is additive. Its URL canonicalization is intended to avoid duplicate imports across common variations such as Wayback wrappers, HTTP/HTTPS, a leading www, trailing slashes, and URL fragments.
+
+### 3.3 Enrichment process
+
+The repository README and implementation describe this workflow:
+
+1. Fetch the source URL.
+2. Query the Internet Archive CDX service and record an available Wayback snapshot URL.
+3. If the origin fetch fails, attempt to fetch the archive snapshot.
+4. Extract page metadata such as title and publication date.
+5. Apply regex-based category suggestions.
+6. Ask Gemini for incident times, product, keywords, and an expanded incident description.
+7. Preserve the original short blurb in summary when the body is rewritten.
+8. Save the merged metadata and description into the Markdown record.
+
+The README documents gemini-2.5-flash as the default enrichment model. The implementation also filters generic page titles and outputs that look like model disclaimers rather than incident descriptions. These checks reduce obvious junk, but they do not prove that every generated description is factually correct or fully supported by its linked source.
+
+### 3.4 Published JSON
+
+The repository README documents a generate action that creates JSON records from Markdown. The generated output directory is ignored by Git. Postmortems.app separately publishes individual JSON records under:
+
+https://postmortems.app/output/
+
+An inspected published JSON record contains the exported Go struct fields, with capitalized names such as UUID, URL, StartTime, Description, and SourceFetchedAt. It is a serialized representation of the Postmortems.app Markdown record, not an independent snapshot of the original source page.
+
+## 4. Actual record schema
+
+The Go Postmortem struct and inspected Markdown/JSON records expose the following fields:
+
+| Field | Type / representation | Meaning and caveat |
+|---|---|---|
+| uuid / UUID | String | Internal Postmortems.app record identifier; not an original-source identifier. |
+| url / URL | String | URL of the original linked source. |
+| archive_url / ArchiveURL | Optional string | Wayback snapshot URL, when available. |
+| title / Title | Optional string | Page-derived or enriched title. |
+| start_time / StartTime | Optional timestamp | Incident start time, when identified. |
+| end_time / EndTime | Optional timestamp | Incident end time, when identified. |
+| categories / Categories | String array | Values from the repository's eight-category whitelist; hand-curated and regex-suggested labels may both contribute. |
+| keywords / Keywords | Optional string array | Enriched keywords/tags. |
+| company / Company | String | Company label associated with the entry. |
+| product / Product | String | Product/system label; may be blank. |
+| source_published_at / SourcePublishedAt | Optional timestamp | Publication time extracted from source-page metadata. |
+| source_fetched_at / SourceFetchedAt | Optional timestamp | Time the enrichment process fetched a source page. |
+| summary / Summary | Optional string | Original short blurb, retained when the description is expanded. |
+| Markdown body / Description | String | Short description or expanded narrative; not necessarily original source text. |
+
+The schema does **not** expose fields for source author, source publisher, source-page license, processing/storage/redistribution permission, source revision ID, immutable source-content hash, persisted raw HTML, extraction prompt/model provenance per record, or claim-to-source passage offsets.
+
+The Markdown parser reads Description from the document body; it is not a YAML frontmatter field. The JSON generator serializes the Postmortem struct, so clients should not assume the public JSON uses snake_case keys.
+
+## 5. Content availability and completeness
+
+### 5.1 What is stored
+
+The repository stores metadata and a Markdown body. It does not persist the full original incident-page HTML as part of the Postmortem record. The fetcher has a transient raw-HTML field during enrichment, but the persisted Postmortem struct has no corresponding raw-source field.
+
+Consequently, a stored description may be:
+- the short description imported from the upstream index;
+- an expanded description generated from an accessible source page or Wayback snapshot; or
+- a fallback short description when the source page could not be fetched or usefully processed.
+
+The README explicitly documents dead origins without Wayback snapshots, rebrand redirects, and PDF sources. PDF content is currently fetched as bytes and ignored by the HTML extractor. It also notes that some rebrand/marketing pages can look coherent enough to evade generic junk filters and may need manual correction.
+
+### 5.2 Directly inspected record examples
+
+The EVE Online Trinity installer incident record is a richer example. It contains a title, event start/end times, category, keywords, company, product, source publication/fetch timestamps, the original summary, and a multi-paragraph description. Its narrative describes the installer behavior, deletion of a Windows boot configuration file, the scripting-language misunderstanding, incident response, and contributing factors.
+
+The other end of the quality range is visible in small records inspected directly:
+
+| Record | Stored body | Metadata visible in inspected file |
+|---|---|---|
+| Facebook outage deep dive (ThousandEyes source) | One-sentence blurb: a bad configuration affected Facebook and Instagram. | No title or event dates; empty categories; blank product. |
+| Stack Exchange Developer Story information leak | One-sentence blurb about a user-information leak. | No title or event dates; empty categories; blank product. |
+| Bitly backup credential exposure | One-sentence blurb about credentials in a hosted source-code repository. | No title or event dates; empty categories; blank product. |
+| Netflix EBS outage | One-sentence blurb about an EBS outage and migration across availability zones. | No title or event dates; empty categories; blank product. |
+
+The file inventory found 31 records smaller than 500 bytes and 45 smaller than 1,000 bytes. File size alone is not a completeness measure, but sampled records confirm that some entries are only brief index summaries with sparse metadata.
+
+### 5.3 Metadata coverage limitation
+
+A full field-by-field missingness report across all 242 records has **not** been computed in this audit. It would be inaccurate to claim that all records have titles, products, event dates, categories, keywords, archive URLs, or expanded narratives.
+
+The website reports these category totals:
+
+| Category | Website-reported assignments |
+|---|---:|
+| automation | 101 |
+| cascading-failure | 38 |
+| cloud | 108 |
+| config-change | 111 |
+| hardware | 24 |
+| security | 51 |
+| time | 17 |
+| undescriptive | 0 |
+
+These total 450 category assignments across 242 records. They are multi-label category counts, not mutually exclusive record counts.
+
+## 6. Duplicate and near-duplicate assessment
+
+### 6.1 Existing protection
+
+The importer uses a canonical URL representation when checking whether an entry already exists. Its canonicalization:
+- unwraps recognized Wayback URLs to their original URL;
+- forces the scheme to HTTPS;
+- lowercases the host and strips a leading www;
+- removes URL fragments; and
+- removes trailing slashes from the path.
+
+This is useful protection against common URL variants during repeated additive imports.
+
+### 6.2 Limits and audit result
+
+The current directory validation checks records individually: URL presence/parseability, allowed categories, non-empty keywords, event-date ordering, and non-empty descriptions. It does not enforce uniqueness of canonical source URLs across the full directory. The importer also does not implement semantic near-duplicate detection.
+
+The canonicalizer does not establish that two different URLs refer to different incidents, and it does not normalize every possible query-string or redirect variation.
+
+**An exhaustive 242-record duplicate report has not been produced as part of this audit.** Exact canonical-URL collisions, normalized-title collisions, and content-fingerprint collisions therefore remain to be measured. The corpus must not be described as duplicate-free. Unique UUID filenames do not prove unique incidents.
+
+Before benchmark construction, run deterministic grouping by canonical URL, normalized title, and content hash, then manually review candidate collisions. Multiple sources may describe one event, and one source may discuss multiple incidents; both cases require human classification rather than blind deletion.
+
+## 7. Source URLs and provenance
+
+Each record retains an original url and may have an archive_url. It can also carry source_published_at and source_fetched_at. These are useful discovery anchors, but insufficient for immutable and claim-level provenance.
+
+Important gaps:
+- no stable revision/version identifier for the original source page;
+- no immutable hash of the exact source representation used by enrichment;
+- no persisted raw source HTML/text snapshot in the Postmortem model;
+- no source author/publisher field;
+- no record-level source type (first-party postmortem, third-party analysis, Q&A, status page, etc.);
+- no source-level license or permitted-use assessment;
+- no per-record extraction prompt/model-version record;
+- no source passage IDs, offsets, or claim-level citation map.
+
+A source URL plus fetch timestamp does not prove that the currently served page contains the same text that was used to generate the stored description.
+
+## 8. Licensing, attribution, and redistribution
+
+### 8.1 Postmortems.app repository license
+
+The audited icco/postmortems repository contains a GNU General Public License version 3 license file. The Postmortems.app About page also displays GPL-3.
+
+This establishes the repository's declared code/project license. It must **not** be treated as evidence that every linked incident report or upstream description is relicensed under GPL-3.
+
+### 8.2 Upstream Dan Luu index
+
+The current danluu/post-mortems Git tree has no LICENSE file, and GitHub's repository metadata reports no detected license (license: null). The README contains curated descriptions and links. Public visibility of that README does not establish blanket permission to redistribute its expressive text.
+
+### 8.3 Original linked pages
+
+The 242 records point to independently hosted pages. Those pages may be first-party incident reports, third-party analyses, community Q&A, or other content. Their licenses, terms, and reuse conditions must be considered at the original-source level. The Postmortems.app schema does not contain a per-record license or redistribution-permission field, and no comprehensive source-by-source rights register was found in the audited tree.
+
+### 8.4 Required rights treatment
+
+Until each selected source has been reviewed:
+- preserve its source URL and attribution as discovery metadata;
+- do not assume its description or original page may be publicly redistributed;
+- do not copy the entire upstream README into ReliabilityGraph;
+- do not publish full narrative text merely because it is visible through the Postmortems.app website or JSON endpoint;
+- represent rights status explicitly and separately from technical ingestion status.
+
+For each selected original source, record its owner/publisher, applicable license/terms URL, attribution requirements, whether automated retrieval is allowed, whether local processing/storage is permitted, and whether public redistribution is permitted. A source may be usable for discovery or linking without being approved for redistribution of its text.
+
+This is a conservative engineering control, not a legal determination about any particular page.
+
+## 9. Suitability for ReliabilityGraph
+
+### Strengths
+
+- Incident-oriented content, rather than generic technical documentation alone.
+- A compact index of 242 entries across 111 companies.
+- Metadata that supports discovery, filtering, and initial grouping.
+- Original source URLs and optional Wayback archive URLs.
+- Narrative descriptions that can help identify candidate incidents, symptoms, mechanisms, impacts, mitigations, and follow-up actions.
+- A published JSON representation convenient for read-only discovery.
+
+### Weaknesses
+
+- Stored descriptions can be short summaries or LLM-expanded narratives rather than complete primary reports.
+- Some records are short and metadata-poor.
+- Linked sources are heterogeneous; not every entry is an original first-party postmortem.
+- The stored narrative has no claim-level source citations or passage-level provenance.
+- The original source representation is not preserved immutably in the record.
+- Per-source reuse rights are unresolved.
+- Dataset-wide exact and near-duplicate counts have not been established.
+- The corpus is relatively small and category counts are imbalanced; it should not be presented as representative of all production incidents.
+
+### Fit with ReliabilityGraph evidence requirements
+
+Postmortems.app is currently a **candidate index**, not a trusted evidence layer. ReliabilityGraph requires every extracted claim and graph relationship to retain its source document and supporting passage identifiers. It must distinguish documented facts, source-attributed claims, model hypotheses, and analyst inferences, and it must abstain when available evidence is insufficient.
+
+A Postmortems.app Description field alone does not meet those requirements. It can help locate candidate incidents, but a causal or dependency relationship must be checked against the original source page or another independently inspected, rights-eligible evidence document. A generated summary must never become its own evidence for a causal relationship.
+
+## 10. Ingestion decision
+
+| Intended use | Decision | Reason |
+|---|---|---|
+| Discovery catalogue of IDs, company labels, categories, and original source URLs | **Conditional** | Useful as an index, subject to applicable access/API terms and attribution. |
+| Short descriptions for shortlisting incidents | **Conditional** | Treat as secondary summaries, not verified source claims. |
+| Bulk ingest all Description fields as authoritative evidence | **Blocked** | Mixed completeness, generated descriptions, no claim-level provenance, unresolved source-level rights. |
+| Store complete linked source pages | **Blocked per record until reviewed** | Original pages have independent access and reuse conditions. |
+| Publicly redistribute all 242 descriptions or linked incident pages | **Blocked pending rights review** | Repository GPL-3 does not establish rights over all third-party material. |
+| Use selected original source pages as evidence | **Permitted only after source-level review** | Requires provenance, rights assessment, source status, and passage-level support. |
+
+**Recommended role:** use Postmortems.app as the incident-discovery layer for selecting a small, diverse, rights-eligible collection of original incident documents. Do not use generated descriptions as the gold evidence corpus.
+
+## 11. Required checks before building an ingestion adapter
+
+1. **Complete machine-readable inventory of all 242 records:** field coverage, blank values, category counts, source domains, normalized URLs, body lengths, and parse failures.
+2. **Exact and near-duplicate analysis:** canonical URL, normalized title, and content-fingerprint groups; manually review likely duplicate incidents and same-event/multi-source cases.
+3. **Source availability review:** classify sources as live, redirected, blocked, dead, archived-only, PDF, or non-incident page. A successful HTTP 200 response does not imply relevant content.
+4. **Record-level rights assessment:** separately establish automated retrieval, local processing/storage, attribution, and redistribution status for each selected original source.
+5. **Evidence-quality review:** compare Postmortems.app summaries with original sources; identify unsupported details or model-generated claims that must be removed or qualified.
+6. **Evaluation subset construction:** write evaluation questions from eligible original sources, not solely from generated summaries.
+
+Only after these checks establish which records and source content are eligible should the ingestion adapter and normalized source schema be designed.
+
+## 12. Recommended provenance fields for eligible source documents
+
+At minimum, a ReliabilityGraph source record should retain:
+- source_record_id and source_url;
+- canonical_url and optional archive_url;
+- source_title, source_publisher, and source_author, where identifiable;
+- source_type (first-party postmortem, third-party analysis, Q&A, status page, operational guide, etc.);
+- source_published_at, retrieved_at, and source revision/last-modified information where available;
+- content_hash for the exact acquired representation;
+- acquisition_method and parser/version;
+- license_or_terms_url, rights_status, and separate decisions for processing, local storage, and redistribution;
+- description_origin (original source text, curated blurb, model-generated summary, or analyst note);
+- passage IDs and offsets supporting every extracted claim and relation.
+
+Do not infer these values merely because Postmortems.app has a similarly named field.
+
+## 13. Existing project documentation conflict
+
+The live ReliabilityGraph docs/CORPUS/CORPUS_SPECIFICATION.md still names Wikimedia Wikitech as the primary corpus. The live data/corpus/selection_notes.md describes a five-page Wikitech pilot, while docs/STATUS.md records a 19-document local Wikitech snapshot. The supplied project handover records a later decision to evaluate Postmortems.app as the primary v1 corpus.
+
+This audit does not silently overwrite the earlier corpus dossier or alter the current local corpus. Once the Postmortems.app rights and evidence-quality gates are resolved, update the canonical corpus specification and status documentation so the selected source, local snapshot, and audit decision agree.
+
+## 14. Source register
+
+| ID | Source | Audit purpose |
+|---|---|---|
+| S1 | https://github.com/icco/postmortems | Candidate repository, current branch and tree structure. |
+| S2 | https://github.com/icco/postmortems/blob/main/README.md | Corpus description, import/enrich/generate workflow, field schema, documented limitations, default model. |
+| S3 | https://github.com/icco/postmortems/blob/main/LICENSE | Repository-level GNU GPL version 3 text. |
+| S4 | https://github.com/icco/postmortems/blob/main/postmortem.go | Persisted Postmortem struct, Markdown parser, JSON generation. |
+| S5 | https://github.com/icco/postmortems/blob/main/extract.go | Upstream README parsing and additive import behavior. |
+| S6 | https://github.com/icco/postmortems/blob/main/urls.go | URL canonicalization and Wayback URL handling. |
+| S7 | https://github.com/icco/postmortems/blob/main/tool/import.go | Default upstream source and import/enrichment orchestration. |
+| S8 | https://github.com/icco/postmortems/blob/main/tool/fetch.go | Origin and Wayback fetching. |
+| S9 | https://github.com/icco/postmortems/blob/main/tool/enrich.go | Enrichment logic and quality filters. |
+| S10 | https://github.com/icco/postmortems/blob/main/validate.go | Existing record validation; no directory-wide uniqueness gate. |
+| S11 | https://github.com/danluu/post-mortems | Upstream curated list; no license file in the inspected current tree. |
+| S12 | https://postmortems.app/about | Website-reported totals, company count, categories, and displayed license. |
+| S13 | https://postmortems.app/output/ | Published index of individual JSON records. |
+| S14 | https://postmortems.app/output/01494547-7ee9-4169-a0c0-d921fa309d83.json | Inspected example of a richer JSON record and expanded description. |
+| S15 | https://github.com/thrillchill2006/reliabilitygraph/blob/main/docs/STATUS.md | Current ReliabilityGraph phase, local corpus state, and gate status. |
+| S16 | https://github.com/thrillchill2006/reliabilitygraph/blob/main/docs/CORPUS/CORPUS_SPECIFICATION.md | Existing Wikitech-first corpus specification requiring reconciliation. |
+
+---
+
+**Audit conclusion:** Postmortems.app is useful for discovery and candidate selection, but current evidence does not support treating all 242 records as complete primary incident documents or uniformly redistributable text. Keep it conditional, complete the record-level rights, quality, and duplicate checks, and only then design the ingestion adapter.
