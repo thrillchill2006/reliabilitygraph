@@ -194,3 +194,33 @@ def test_cli_output_is_valid_json_and_input_remains_unchanged(
     report = json.loads(output.read_text(encoding="utf-8"))
     assert report["scope"]["markdown_records"] == 1
     assert source.read_bytes() == before
+
+
+def test_cli_refuses_output_inside_source_directory(
+    tmp_path: Path,
+) -> None:
+    from reliabilitygraph.postmortems_audit import main
+
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    source = write_record(
+        data_dir,
+        "incident.md",
+        url="https://example.com/incident",
+        title="Example incident",
+    )
+    before = source.read_bytes()
+    output = data_dir / "report.json"
+
+    result = main(
+        [
+            "--data-dir",
+            str(data_dir),
+            "--output",
+            str(output),
+        ]
+    )
+
+    assert result == 2
+    assert not output.exists()
+    assert source.read_bytes() == before

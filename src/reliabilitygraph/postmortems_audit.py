@@ -18,13 +18,13 @@ import re
 import statistics
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
-from typing import TypeAlias
 from urllib.parse import urlsplit, urlunsplit
 
-FieldValue: TypeAlias = str | list[str]
+type FieldValue = str | list[str]
 
 SCALAR_FIELDS = (
     "uuid",
@@ -200,11 +200,11 @@ def _record_summary(record: CorpusRecord) -> dict[str, str | int]:
 
 def _groups(
     records: list[CorpusRecord],
-    key_function: object,
+    key_function: Callable[[CorpusRecord], str],
 ) -> list[dict[str, object]]:
     group_map: dict[str, list[CorpusRecord]] = defaultdict(list)
     for record in records:
-        key = key_function(record)  # type: ignore[operator]
+        key = key_function(record)
         if key:
             group_map[str(key)].append(record)
     return [
@@ -329,7 +329,9 @@ def build_report(data_dir: Path) -> dict[str, object]:
 
     def normalized_body_hash(record: CorpusRecord) -> str:
         normalized = _normalize_text(record.body)
-        return hashlib.sha256(normalized.encode("utf-8")).hexdigest() if normalized else ""
+        if not normalized:
+            return ""
+        return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
 
     return {
         "schema_version": 1,
@@ -370,7 +372,9 @@ def build_report(data_dir: Path) -> dict[str, object]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Inventory a local Postmortems.app data directory without modifying it."
+        description=(
+            "Inventory a local Postmortems.app data directory without modifying it."
+        )
     )
     parser.add_argument(
         "--data-dir",
@@ -396,12 +400,21 @@ def main(argv: list[str] | None = None) -> int:
     if args.output is None:
         print(rendered, end="")
     else:
+        output_path = args.output.expanduser().resolve()
+        data_root = args.data_dir.expanduser().resolve()
+        if output_path == data_root or data_root in output_path.parents:
+            print(
+                "audit output must be outside the source data directory",
+                file=sys.stderr,
+            )
+            return 2
         try:
-            args.output.write_text(rendered, encoding="utf-8")
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(rendered, encoding="utf-8")
         except OSError as error:
             print(f"could not write report: {error}", file=sys.stderr)
             return 2
-        print(f"wrote {args.output}")
+        print(f"wrote {output_path}")
     return 0
 
 
