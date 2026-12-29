@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -112,14 +113,15 @@ def test_build_report_finds_url_title_and_body_duplicates_without_mutation(
 
     report = build_report(tmp_path)
 
-    duplicates = report["duplicate_analysis"]
-    assert isinstance(duplicates, dict)
-    assert len(duplicates["canonical_url_groups"]) == 1
-    assert len(duplicates["normalized_title_groups"]) == 1
-    assert len(duplicates["normalized_body_groups"]) == 1
+    duplicates = cast(dict[str, object], report["duplicate_analysis"])
+    url_groups = cast(list[object], duplicates["canonical_url_groups"])
+    title_groups = cast(list[object], duplicates["normalized_title_groups"])
+    body_groups = cast(list[object], duplicates["normalized_body_groups"])
+    assert len(url_groups) == 1
+    assert len(title_groups) == 1
+    assert len(body_groups) == 1
 
-    scope = report["scope"]
-    assert isinstance(scope, dict)
+    scope = cast(dict[str, object], report["scope"])
     assert scope["markdown_records"] == 2
     assert scope["input_modified"] is False
     assert {path.name: path.read_bytes() for path in (first, second)} == before
@@ -137,19 +139,14 @@ def test_build_report_counts_missing_fields_and_short_bodies(tmp_path: Path) -> 
 
     report = build_report(tmp_path)
 
-    metadata = report["metadata"]
-    assert isinstance(metadata, dict)
-    coverage = metadata["field_coverage"]
-    assert isinstance(coverage, dict)
-    title_coverage = coverage["title"]
-    categories_coverage = coverage["categories"]
-    assert isinstance(title_coverage, dict)
-    assert isinstance(categories_coverage, dict)
+    metadata = cast(dict[str, object], report["metadata"])
+    coverage = cast(dict[str, object], metadata["field_coverage"])
+    title_coverage = cast(dict[str, object], coverage["title"])
+    categories_coverage = cast(dict[str, object], coverage["categories"])
     assert title_coverage["missing_or_empty"] == 1
     assert categories_coverage["missing_or_empty"] == 1
 
-    body_lengths = report["body_lengths"]
-    assert isinstance(body_lengths, dict)
+    body_lengths = cast(dict[str, object], report["body_lengths"])
     assert body_lengths["under_25_words"] == 1
 
 
