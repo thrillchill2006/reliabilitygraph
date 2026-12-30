@@ -180,6 +180,56 @@ uv run python scripts/check_secrets.py
 No known credential patterns found
 ```
 
+## Postmortems.app original-source transport validation
+
+The point-in-time transport check used the pinned
+`icco/postmortems` snapshot at commit
+`b784a45d3e5df12fd868fecc6f55c19dcf143776`, tree
+`3f58190e75a9ef4e292be02a8cf2a0bcda46345a`. The pinned inventory generator
+passed both before and after the transport run, verifying all 242 Markdown
+paths and blobs; the upstream checkout remained clean. There were 242 original
+URLs and 52 archive URLs in the snapshot.
+
+The run started at `2026-12-30T10:39:27Z` and is recorded at
+`reports/postmortems-source-validation-20261230T103913Z.json` (SHA-256
+`6cc21e38c0def170d3f26b526eefbbba9e678973b25052a06b70359d13cf653a`). Its
+original URL availability distribution was: 123 reachable, 68 redirected,
+21 not found, 7 access restricted, 8 DNS errors, 6 timeouts, 4 TLS errors,
+4 server errors, and 1 rate limited. The 52 archive URL results were: 21
+reachable, 18 indeterminate, and 13 timeouts. The run recorded 246 original
+HEAD/GET probe attempts and 52 archive probe attempts; redirects are followed
+with a five-hop limit.
+
+The report stores no page bodies and inspected no page content. All 242 source
+types therefore remain `unknown`, all relevance values remain `unverifiable`,
+and all records require manual review; this run makes no source authority,
+content relevance, licensing, or reuse determination. Original and archive
+source files were not modified. The generated JSON was normalized to remove
+nonessential company/title metadata, redact credential-like URL components,
+and label probe attempts accurately; availability classifications and check
+timestamps were preserved.
+
+Observed validation on the source-validation branch:
+
+```text
+uv sync --frozen --extra app
+exit 0 (UV_LINK_MODE=copy used for this OneDrive checkout)
+uv lock --check
+resolved 25 packages; lockfile consistent
+uv run python scripts/build_postmortems_audit_report.py --source-repo ..\upstream-postmortems --output reports\postmortems-audit-b784a45.json
+exit 0 before and after transport validation; pinned report SHA-256 unchanged
+uv run python scripts/validate_postmortems_sources.py --data-dir ..\upstream-postmortems\data --output reports\postmortems-source-validation-20261230T103913Z.json
+exit 0; 242 records retained in report
+uv run ruff check .
+All checks passed
+uv run pyright
+0 errors, 0 warnings, 0 informations
+uv run pytest
+67 passed, 1 Starlette deprecation warning
+uv run python scripts/check_secrets.py
+No known credential patterns found
+```
+
 ## Working rules
 
 The roadmap and corpus specification are authoritative. Each task is completed

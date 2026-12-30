@@ -190,13 +190,18 @@ def _parse_front_matter(path: Path, content: str) -> tuple[dict[str, FieldValue]
     return values, body
 
 
-def load_record(path: Path, root: Path) -> CorpusRecord:
+def load_record(
+    path: Path,
+    root: Path,
+    *,
+    require_url: bool = True,
+) -> CorpusRecord:
     try:
         content = path.read_text(encoding="utf-8")
     except (OSError, UnicodeError) as error:
         raise AuditError(f"{path}: cannot read UTF-8 record: {error}") from error
     values, body = _parse_front_matter(path, content)
-    if not values.get("url"):
+    if require_url and not values.get("url"):
         raise AuditError(f"{path}: missing non-empty url field")
     return CorpusRecord(
         path=path.relative_to(root).as_posix(),
