@@ -20,9 +20,13 @@ import sys
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 from difflib import SequenceMatcher
 from pathlib import Path
+from typing import cast
 from urllib.parse import urlsplit, urlunsplit
+
+import yaml
 
 type FieldValue = str | list[str]
 
@@ -41,7 +45,6 @@ SCALAR_FIELDS = (
 )
 LIST_FIELDS = ("categories", "keywords")
 FIELD_NAMES = SCALAR_FIELDS + LIST_FIELDS
-_KEY_LINE = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*):(?:\s*(.*))?$")
 _WAYBACK_URL = re.compile(
     r"^https?://web\.archive\.org/web/\d+[a-z_]{0,4}/(https?://.+)$",
     flags=re.IGNORECASE,
@@ -80,21 +83,6 @@ class CorpusRecord:
         return value if isinstance(value, str) else ""
 
 
-def _unquote_scalar(value: str) -> str:
-    value = value.strip()
-    if len(value) >= 2 and value[0] == '"' and value[-1] == '"':
-        try:
-            decoded = json.loads(value)
-        except json.JSONDecodeError:
-            return value[1:-1]
-        return decoded if isinstance(decoded, str) else value
-    if len(value) >= 2 and value[0] == "'" and value[-1] == "'":
-        return value[1:-1].replace("''", "'")
-    if value in {"null", "~"}:
-        return ""
-    return value
-
-
 def _parse_front_matter(path: Path, content: str) -> tuple[dict[str, FieldValue], str]:
     lines = content.splitlines()
     if not lines or lines[0].strip() != "---":
@@ -107,41 +95,44 @@ def _parse_front_matter(path: Path, content: str) -> tuple[dict[str, FieldValue]
     if end is None:
         raise AuditError(f"{path}: missing closing YAML frontmatter delimiter")
 
-    front_lines = lines[1:end]
+    try:
+        parsed: object = yaml.safe_load("\n".join(lines[1:end]))
+    except yaml.YAMLError as error:
+        raise AuditError(f"{path}: invalid YAML frontmatter: {error}") from error
+    if parsed is None:
+        raw_values: dict[object, object] = {}
+    elif isinstance(parsed, dict):
+        raw_values = cast(dict[object, object], parsed)
+    else:
+        raise AuditError(f"{path}: YAML frontmatter must be a mapping")
+
     values: dict[str, FieldValue] = {}
-    index = 0
-    while index < len(front_lines):
-        match = _KEY_LINE.match(front_lines[index])
-        if match is None:
-            index += 1
-            continue
-
-        key, raw_value = match.group(1), (match.group(2) or "").strip()
-        if key not in FIELD_NAMES:
-            index += 1
-            continue
-
+    for key in FIELD_NAMES:
+        raw_value = raw_values.get(key)
         if key in LIST_FIELDS:
+            if raw_value is None:
+                values[key] = []
+                continue
+            if not isinstance(raw_value, list):
+                raise AuditError(f"{path}: YAML field {key!r} must be a list or null")
             items: list[str] = []
-            if raw_value not in {"[]", "null", "~"}:
-                cursor = index + 1
-                while cursor < len(front_lines):
-                    candidate = front_lines[cursor]
-                    if not candidate.strip():
-                        cursor += 1
-                        continue
-                    item_match = re.match(r"^\s*-\s+(.*)$", candidate)
-                    if item_match is None:
-                        break
-                    item = _unquote_scalar(item_match.group(1))
-                    if item:
-                        items.append(item)
-                    cursor += 1
-                index = cursor
+            for item in cast(list[object], raw_value):
+                if item is None:
+                    continue
+                if not isinstance(item, str | int | float | bool | date):
+                    raise AuditError(
+                        f"{path}: YAML list field {key!r} contains a non-scalar item"
+                    )
+                normalized = str(item).strip()
+                if normalized:
+                    items.append(normalized)
             values[key] = items
+        elif raw_value is None:
+            values[key] = ""
+        elif isinstance(raw_value, str | int | float | bool | date):
+            values[key] = str(raw_value).strip()
         else:
-            values[key] = _unquote_scalar(raw_value)
-            index += 1
+            raise AuditError(f"{path}: YAML field {key!r} must be a scalar")
 
     body = "\n".join(lines[end + 1 :]).strip()
     return values, body

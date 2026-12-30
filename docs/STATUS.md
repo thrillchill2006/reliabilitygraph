@@ -130,6 +130,42 @@ exit 0; R5 recall@5 0.0000; R6a recall@5 0.4188; estimated costs $0.00
 Gate G is **REWORK / PROVISIONAL**. The relation set is too sparse to support
 a graph-traversal claim, and no P7 work is authorized.
 
+## Postmortems.app audit repair
+
+The read-only inventory was rerun against `icco/postmortems` commit
+`b784a45d3e5df12fd868fecc6f55c19dcf143776`. All 242 tracked Markdown records
+parsed successfully. The source checkout was outside this repository; hashes
+of all 242 input files were unchanged by both runs. Two generated reports were
+byte-identical with SHA-256
+`2f08b7517900793c66131429c4ff17f742967cdefac98aea0f420152a1ff0740`.
+
+Observed inventory results: 108 normalized non-empty company labels; body
+length 9–495 words (median 250.5); one canonical-URL group of two records; no
+normalized-title groups, normalized-body groups, near-title candidates, or
+near-body candidates. The canonical URL pair remains a manual review candidate,
+not an automatic deletion decision. Metadata coverage and duplicate results are
+recorded in `docs/CORPUS/SOURCE_AUDIT.md`. Source availability and rights
+clearance remain open.
+
+The audit now uses PyYAML `6.0.2` via the locked runtime dependency. The
+frontmatter tests cover both list fields with inline `[]`, `null`, and `~`,
+malformed YAML, and a subprocess invocation bounded by a 30-second timeout.
+
+Observed local verification from the audit repair branch:
+
+```text
+uv sync --frozen --extra app
+exit 0
+uv run ruff check .
+All checks passed
+uv run pyright
+0 errors, 0 warnings, 0 informations
+uv run pytest
+36 passed, 1 warning
+uv run python scripts/check_secrets.py
+No known credential patterns found
+```
+
 ## Working rules
 
 The roadmap and corpus specification are authoritative. Each task is completed

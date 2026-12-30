@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import cast
 
@@ -29,13 +31,15 @@ def write_record(
     ),
 ) -> Path:
     path = root / filename
+    category_yaml = (
+        f" {categories}" if categories in {"[]", "null", "~"} else f"\n{categories}"
+    )
     path.write_text(
         f"""---
 uuid: {filename.removesuffix(".md")}
 url: "{url}"
 title: "{title}"
-categories:
-{categories}
+categories:{category_yaml}
 company: "{company}"
 product: "Example Database"
 keywords:
@@ -162,6 +166,44 @@ def test_load_record_rejects_missing_frontmatter_or_url(tmp_path: Path) -> None:
         load_record(missing_url, tmp_path)
 
 
+@pytest.mark.parametrize("field", ["categories", "keywords"])
+@pytest.mark.parametrize("empty_value", ["[]", "null", "~"])
+def test_load_record_parses_empty_yaml_list_forms(
+    tmp_path: Path,
+    field: str,
+    empty_value: str,
+) -> None:
+    other_field = "keywords" if field == "categories" else "categories"
+    path = tmp_path / "empty-list.md"
+    path.write_text(
+        f"""---
+url: https://example.com/incident
+{field}: {empty_value}
+{other_field}:
+  - kept
+---
+Incident description.
+""",
+        encoding="utf-8",
+    )
+
+    record = load_record(path, tmp_path)
+
+    assert record.values[field] == []
+    assert record.values[other_field] == ["kept"]
+
+
+def test_load_record_rejects_malformed_yaml_frontmatter(tmp_path: Path) -> None:
+    path = tmp_path / "malformed.md"
+    path.write_text(
+        "---\nurl: https://example.com/incident\ncategories: [cloud\n---\nBody\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(AuditError, match="invalid YAML frontmatter"):
+        load_record(path, tmp_path)
+
+
 def test_cli_output_is_valid_json_and_input_remains_unchanged(
     tmp_path: Path,
 ) -> None:
@@ -191,6 +233,36 @@ def test_cli_output_is_valid_json_and_input_remains_unchanged(
     report = json.loads(output.read_text(encoding="utf-8"))
     assert report["scope"]["markdown_records"] == 1
     assert source.read_bytes() == before
+
+
+def test_cli_subprocess_has_timeout_and_emits_report(tmp_path: Path) -> None:
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    write_record(
+        data_dir,
+        "incident.md",
+        url="https://example.com/incident",
+        title="Example incident",
+    )
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "reliabilitygraph.postmortems_audit",
+            "--data-dir",
+            str(data_dir),
+        ],
+        capture_output=True,
+        check=False,
+        cwd=Path(__file__).parents[1],
+        text=True,
+        timeout=30,
+    )
+
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["scope"]["markdown_records"] == 1
 
 
 def test_cli_refuses_output_inside_source_directory(
