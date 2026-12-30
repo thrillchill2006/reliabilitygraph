@@ -18,7 +18,7 @@ import re
 import statistics
 import sys
 from collections import Counter, defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Hashable
 from dataclasses import dataclass
 from datetime import date
 from difflib import SequenceMatcher
@@ -54,6 +54,48 @@ _WORD = re.compile(r"[\w'-]+", flags=re.UNICODE)
 
 class AuditError(ValueError):
     """Raised when an input record cannot be safely parsed."""
+
+
+class _UniqueKeyLoader(yaml.SafeLoader):
+    def construct_mapping(
+        self,
+        node: yaml.MappingNode,
+        deep: bool = False,
+    ) -> dict[Hashable, object]:
+        mapping: dict[Hashable, object] = {}
+        for key_node, value_node in node.value:
+            # PyYAML has no bundled stubs; constrain constructed values immediately.
+            key = cast(
+                Hashable,
+                self.construct_object(key_node, deep=deep),  # pyright: ignore[reportUnknownMemberType]
+            )
+            try:
+                is_duplicate = key in mapping
+            except TypeError as error:
+                raise yaml.constructor.ConstructorError(
+                    "while constructing a mapping",
+                    node.start_mark,
+                    "found an unhashable key",
+                    key_node.start_mark,
+                ) from error
+            if is_duplicate:
+                raise yaml.constructor.ConstructorError(
+                    "while constructing a mapping",
+                    node.start_mark,
+                    f"found duplicate key {key!r}",
+                    key_node.start_mark,
+                )
+            mapping[key] = cast(
+                object,
+                self.construct_object(value_node, deep=deep),  # pyright: ignore[reportUnknownMemberType]
+            )
+        return mapping
+
+
+_UniqueKeyLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    _UniqueKeyLoader.construct_mapping,
+)
 
 
 @dataclass(frozen=True)
@@ -96,7 +138,10 @@ def _parse_front_matter(path: Path, content: str) -> tuple[dict[str, FieldValue]
         raise AuditError(f"{path}: missing closing YAML frontmatter delimiter")
 
     try:
-        parsed: object = yaml.safe_load("\n".join(lines[1:end]))
+        parsed: object = yaml.load(
+            "\n".join(lines[1:end]),
+            Loader=_UniqueKeyLoader,
+        )
     except yaml.YAMLError as error:
         raise AuditError(f"{path}: invalid YAML frontmatter: {error}") from error
     if parsed is None:
@@ -105,6 +150,13 @@ def _parse_front_matter(path: Path, content: str) -> tuple[dict[str, FieldValue]
         raw_values = cast(dict[object, object], parsed)
     else:
         raise AuditError(f"{path}: YAML frontmatter must be a mapping")
+
+    unknown_keys = [
+        key for key in raw_values if not isinstance(key, str) or key not in FIELD_NAMES
+    ]
+    if unknown_keys:
+        rendered_keys = ", ".join(sorted(repr(key) for key in unknown_keys))
+        raise AuditError(f"{path}: unknown YAML frontmatter field(s): {rendered_keys}")
 
     values: dict[str, FieldValue] = {}
     for key in FIELD_NAMES:
@@ -296,11 +348,13 @@ def build_report(data_dir: Path) -> dict[str, object]:
         if isinstance(value, list):
             categories.update(value)
 
-    companies = {
-        _normalize_text(record.company)
+    normalized_companies = [
+        normalized
         for record in records
-        if record.company.strip()
-    }
+        if (normalized := _normalize_text(record.company))
+    ]
+    companies = set(normalized_companies)
+    company_counts = Counter(normalized_companies)
     domains: Counter[str] = Counter()
     for record in records:
         host = urlsplit(record.url).hostname
@@ -327,12 +381,12 @@ def build_report(data_dir: Path) -> dict[str, object]:
     return {
         "schema_version": 1,
         "scope": {
-            "data_directory": str(root),
             "markdown_records": total,
             "input_modified": False,
         },
         "metadata": {
             "unique_companies": len(companies),
+            "company_assignments": dict(sorted(company_counts.items())),
             "source_domains": dict(sorted(domains.items())),
             "category_assignments": dict(sorted(categories.items())),
             "field_coverage": field_coverage,

@@ -204,6 +204,59 @@ def test_load_record_rejects_malformed_yaml_frontmatter(tmp_path: Path) -> None:
         load_record(path, tmp_path)
 
 
+@pytest.mark.parametrize(
+    ("frontmatter", "message"),
+    [
+        ("url: https://example.com/incident\ncategories: cloud", "must be a list"),
+        ("url: [https://example.com/incident]", "must be a scalar"),
+        (
+            "url: https://example.com/incident\nunexpected: retained?",
+            "unknown YAML frontmatter field",
+        ),
+        (
+            "url: https://example.com/incident\nurl: https://example.com/other",
+            "duplicate key",
+        ),
+        ("- https://example.com/incident", "must be a mapping"),
+    ],
+)
+def test_load_record_rejects_unexpected_yaml_shapes(
+    tmp_path: Path,
+    frontmatter: str,
+    message: str,
+) -> None:
+    path = tmp_path / "unexpected-shape.md"
+    path.write_text(f"---\n{frontmatter}\n---\nBody\n", encoding="utf-8")
+
+    with pytest.raises(AuditError, match=message):
+        load_record(path, tmp_path)
+
+
+def test_load_record_preserves_quoted_unquoted_unicode_and_missing_fields(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "unicode.md"
+    path.write_text(
+        """---
+url: https://example.com/incident
+title: "Résumé: 東京"
+company: Société 東京
+categories: [cloud, "config-change"]
+---
+Incident description.
+""",
+        encoding="utf-8",
+    )
+
+    record = load_record(path, tmp_path)
+
+    assert record.title == "Résumé: 東京"
+    assert record.company == "Société 東京"
+    assert record.values["categories"] == ["cloud", "config-change"]
+    assert record.values["keywords"] == []
+    assert record.values["product"] == ""
+
+
 def test_cli_output_is_valid_json_and_input_remains_unchanged(
     tmp_path: Path,
 ) -> None:
@@ -230,8 +283,10 @@ def test_cli_output_is_valid_json_and_input_remains_unchanged(
     )
 
     assert result == 0
-    report = json.loads(output.read_text(encoding="utf-8"))
+    rendered = output.read_text(encoding="utf-8")
+    report = json.loads(rendered)
     assert report["scope"]["markdown_records"] == 1
+    assert "The database service became unavailable" not in rendered
     assert source.read_bytes() == before
 
 

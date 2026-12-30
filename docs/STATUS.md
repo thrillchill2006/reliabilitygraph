@@ -133,18 +133,28 @@ a graph-traversal claim, and no P7 work is authorized.
 ## Postmortems.app audit repair
 
 The read-only inventory was rerun against `icco/postmortems` commit
-`b784a45d3e5df12fd868fecc6f55c19dcf143776`. All 242 tracked Markdown records
-parsed successfully. The source checkout was outside this repository; hashes
-of all 242 input files were unchanged by both runs. Two generated reports were
-byte-identical with SHA-256
-`2f08b7517900793c66131429c4ff17f742967cdefac98aea0f420152a1ff0740`.
+`b784a45d3e5df12fd868fecc6f55c19dcf143776`, whose actual Git tree SHA is
+`3f58190e75a9ef4e292be02a8cf2a0bcda46345a`. Git object enumeration and
+`git cat-file --batch` verified all 242 tracked Markdown paths, blob IDs, and
+blob byte sizes. The exact combined Git blob size is 545,634 bytes. A prior
+553,008-byte count came from the Windows checkout representation: 7,374 LF
+bytes were expanded to CRLF, adding 7,374 bytes. All checkout files match their
+blobs after newline normalization.
 
-Observed inventory results: 108 normalized non-empty company labels; body
-length 9–495 words (median 250.5); one canonical-URL group of two records; no
-normalized-title groups, normalized-body groups, near-title candidates, or
-near-body candidates. The canonical URL pair remains a manual review candidate,
-not an automatic deletion decision. Metadata coverage and duplicate results are
-recorded in `docs/CORPUS/SOURCE_AUDIT.md`. Source availability and rights
+The aggregate-only report is committed at
+`reports/postmortems-audit-b784a45.json`; its SHA-256 is
+`303f150202ef8f45fce2ee35ce8117a02268420cb72ec0f04481df504688d41e`. It was
+generated twice with byte-identical output. All 242 records parsed; input
+records remain outside this repository and were not modified. Observed results:
+108 normalized company labels, body length 9–495 words (median 250.5), one
+canonical-URL pair for manual review, and zero normalized-title groups,
+normalized-body groups, near-title candidates, or near-body candidates.
+Source availability, content relevance, and licensing were not tested by this
+inventory.
+
+Metadata coverage and duplicate results are recorded in
+`docs/CORPUS/SOURCE_AUDIT.md`. The canonical URL pair remains a manual review
+candidate, not an automatic deletion decision. Source availability and rights
 clearance remain open.
 
 The audit now uses PyYAML `6.0.2` via the locked runtime dependency. The
@@ -155,13 +165,17 @@ Observed local verification from the audit repair branch:
 
 ```text
 uv sync --frozen --extra app
-exit 0
+exit 0 (UV_LINK_MODE=copy used for this OneDrive checkout)
+uv lock --check
+resolved 25 packages; lockfile consistent
+uv run python scripts/build_postmortems_audit_report.py --source-repo <pinned-checkout> --output reports/postmortems-audit-b784a45.json
+exit 0; rerun produced byte-identical report
 uv run ruff check .
 All checks passed
 uv run pyright
 0 errors, 0 warnings, 0 informations
 uv run pytest
-36 passed, 1 warning
+42 passed, 1 warning
 uv run python scripts/check_secrets.py
 No known credential patterns found
 ```

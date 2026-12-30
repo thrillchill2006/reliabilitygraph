@@ -8,7 +8,7 @@
 
 ## 1. Executive decision
 
-Postmortems.app is a compact index of public software incident material. The live Git repository contains **242 UUID-named Markdown records** under the data directory. The website reports **242 postmortems, 111 unique companies, and eight categories**. The records provide useful discovery metadata and links to original incident sources.
+Postmortems.app is a compact index of public software incident material. The pinned Git snapshot contains **242 UUID-named Markdown records** under the data directory. The records provide discovery metadata and links to original incident sources.
 
 It is **not a self-contained archive of 242 complete original incident reports**. The repository stores YAML metadata and a Markdown body. That body may be a short description imported from Dan Luu's index or an expanded narrative produced by the Postmortems.app enrichment workflow. The enrichment workflow fetches linked pages and uses Gemini to generate or expand descriptions. The fetched source HTML is transient in the fetch workflow and is not part of the persisted Postmortem record.
 
@@ -24,26 +24,47 @@ This is an engineering source audit, not legal advice or a rights clearance.
 |---|---|
 | Candidate repository | https://github.com/icco/postmortems |
 | Default branch | main |
-| Audited Git tree SHA | b784a45d3e5df12fd868fecc6f55c19dcf143776 |
+| Audited Git commit SHA | b784a45d3e5df12fd868fecc6f55c19dcf143776 |
+| Audited Git tree SHA | 3f58190e75a9ef4e292be02a8cf2a0bcda46345a |
 | Truncated tree response | No |
 | Tracked files under data/ | 242 |
 | Data file format | 242 Markdown files; no tracked JSON files in data/ |
-| Combined size of data Markdown files | 553,008 bytes |
-| Median Markdown file size | 2,566.5 bytes |
-| Smallest / largest Markdown file | 222 / 4,347 bytes |
+| Combined size of data Markdown Git blobs | 545,634 bytes |
+| Median Markdown Git blob size | 2,531.5 bytes |
+| Smallest / largest Markdown Git blob | 212 / 4,310 bytes |
 | Files smaller than 500 bytes | 31 |
 | Files smaller than 1,000 bytes | 45 |
-| Website-reported postmortems | 242 |
-| Website-reported unique companies | 111 |
-| Website-reported categories | 8 |
 
 The read-only inventory and duplicate audit was run against this exact commit.
-The 242 source records were held in a temporary checkout outside ReliabilityGraph;
-no upstream record files were added to this repository. Repeated runs from the
-same checkout path produced byte-identical JSON reports with SHA-256
-`2f08b7517900793c66131429c4ff17f742967cdefac98aea0f420152a1ff0740`.
-To reproduce, check out the listed commit and run
-`uv run python -m reliabilitygraph.postmortems_audit --data-dir <checkout>/data --output <report-outside-data>/audit.json`.
+The commit resolves to the tree SHA above. All 242 Markdown blob paths, object
+IDs, and byte sizes were enumerated with `git ls-tree -rl`; the sizes were read
+and verified against `git cat-file --batch` blob contents. Every checked-out
+file matched its Git blob after CRLF-to-LF normalization. The earlier total of
+553,008 bytes was the Windows working-tree representation: its 7,374 additional
+CR bytes correspond exactly to the 7,374 LF bytes expanded by Git's
+`core.autocrlf` checkout conversion. It is not the Git blob total.
+
+The aggregate-only artifact is
+[`reports/postmortems-audit-b784a45.json`](../../reports/postmortems-audit-b784a45.json),
+SHA-256 `303f150202ef8f45fce2ee35ce8117a02268420cb72ec0f04481df504688d41e`.
+It contains aggregate metrics and each included file's path, Git blob SHA, and
+byte size; it contains no Markdown body or source-page content. Generate it
+from a clean checkout of the pinned upstream commit with:
+
+```text
+uv run python scripts/build_postmortems_audit_report.py \
+  --source-repo <checkout-of-icco-postmortems> \
+  --output reports/postmortems-audit-b784a45.json
+```
+
+The report was generated twice and was byte-identical both times. The source
+checkout was outside ReliabilityGraph; no upstream record files were added to
+this repository.
+
+This artifact describes the pinned dataset inventory only. It does not measure
+whether any original or archive URL is currently reachable, whether a linked
+page supports its record, or whether that page is eligible for reuse. Those are
+separate availability, relevance, and rights assessments.
 
 The Git tree was retrieved recursively and was not truncated. Every tracked file in the repository's data directory was a UUID-named Markdown file. The public JSON representation is generated separately and exposed through the website's output index; it is not committed under the data directory. The repository's .gitignore explicitly excludes output/.
 
@@ -174,15 +195,15 @@ they contain at least one item.
 | keywords | 195 | 47 | 80.58% |
 
 The audit found 108 distinct non-empty company labels after case-folded
-alphanumeric normalization; the website separately reports 111 companies.
+alphanumeric normalization.
 Parsed body length ranged from 9 to 495 words, with a median of 250.5 words.
 Seventeen records were under 25 words, 34 under 50, 47 under 100, and 119
 under 250. These counts describe the stored Markdown body, not the completeness
 or accuracy of the linked original source.
 
-The website reports these category totals:
+The audit counted these category assignments in the pinned record metadata:
 
-| Category | Website-reported assignments |
+| Category | Inventory assignments |
 |---|---:|
 | automation | 101 |
 | cascading-failure | 38 |
