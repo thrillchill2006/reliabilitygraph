@@ -197,14 +197,33 @@ def load_record(
     require_url: bool = True,
 ) -> CorpusRecord:
     try:
-        content = path.read_text(encoding="utf-8")
+        content = path.read_bytes()
     except (OSError, UnicodeError) as error:
         raise AuditError(f"{path}: cannot read UTF-8 record: {error}") from error
-    values, body = _parse_front_matter(path, content)
+    return parse_record_content(
+        path.relative_to(root).as_posix(),
+        content,
+        require_url=require_url,
+    )
+
+
+def parse_record_content(
+    relative_path: str,
+    content: bytes,
+    *,
+    require_url: bool = True,
+) -> CorpusRecord:
+    path = Path(relative_path)
+    try:
+        decoded = content.decode("utf-8")
+    except UnicodeError as error:
+        message = f"{relative_path}: cannot read UTF-8 record: {error}"
+        raise AuditError(message) from error
+    values, body = _parse_front_matter(path, decoded)
     if require_url and not values.get("url"):
-        raise AuditError(f"{path}: missing non-empty url field")
+        raise AuditError(f"{relative_path}: missing non-empty url field")
     return CorpusRecord(
-        path=path.relative_to(root).as_posix(),
+        path=path.as_posix(),
         values=values,
         body=body,
     )
