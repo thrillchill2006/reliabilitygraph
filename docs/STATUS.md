@@ -259,7 +259,8 @@ eligible subset and Gate S evidence; Postmortems.app still needs publisher and
 page-level rights review plus source-quality inspection. No ingestion is
 authorized by this screening.
 
-PR #7 remains open against `main`. At the check on 2027-01-02, its existing
-head `b35b0852eb588938365ba5e1325e493301a57f63` had the `verify` CI check
-completed successfully; subsequent documentation changes are pending commit
-and their own check run.
+PR #7 remains open against `main`. Its updated head
+`a3624e6092dcfc2dd48581a1d0e10123db86bc8d` passed the `verify` check in
+GitHub Actions run `53283902302` on 2027-01-02. The workflow completed
+`uv sync --frozen --extra app`, Ruff, Pyright, pytest, and secret scanning
+successfully. No merge was performed.
