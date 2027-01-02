@@ -230,6 +230,47 @@ uv run python scripts/check_secrets.py
 No known credential patterns found
 ```
 
+## Source-level rights eligibility gate
+
+Added `src/reliabilitygraph/eligibility.py` and
+`scripts/build_eligibility_manifest.py` to fail closed before corpus freezing.
+Eligibility requires a completed source-level review, an explicit `permitted`
+rights decision and four independent `permitted` decisions (automated
+retrieval, processing, local storage, public redistribution), plus source
+identity/version, terms, attribution, reviewer, UTC timestamp and page-specific
+evidence.
+The output preserves provenance, records exclusions by stable reason codes,
+sorts deterministically and includes a manifest checksum. The writer does not
+overwrite an existing manifest; the CLI refuses to write an empty one.
+
+The committed 242-record Postmortems.app register currently yields 0 eligible
+and 242 excluded records. The expected nonzero exit confirms that no manifest
+was created; no record content was read, no register fields changed, and no
+source is cleared. Source-level permissions and content-quality review remain
+the blockers before any Postmortems.app record can be ingested or frozen.
+PR #7 remains unmerged; its state is not changed by this eligibility tool.
+
+Observed validation on `feat/rights-eligibility-gate`, based on `origin/main`:
+
+```text
+$env:UV_LINK_MODE = 'copy'; uv sync --frozen --extra app
+exit 0
+uv run pytest
+109 passed, 1 Starlette/AnyIO deprecation warning
+uv run ruff check .
+All checks passed
+uv run pyright
+0 errors, 0 warnings, 0 informations
+uv run python scripts/check_secrets.py
+No known credential patterns found
+uv run python scripts/build_eligibility_manifest.py reports\postmortems-rights-register-b784a45.csv --output data\corpus\postmortems-eligibility.json
+exit 1 as expected; eligible=0 excluded=242; no manifest written
+git diff --check
+No output; clean
+```
+
+GitHub CI has not yet been checked for this branch.
+
 ## Working rules
 
 The roadmap and corpus specification are authoritative. Each task is completed

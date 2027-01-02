@@ -1,17 +1,20 @@
 # Deterministic corpus eligibility gate
 
-`scripts/freeze_eligible_corpus.py` creates a manifest from the source-level
-rights register. A record is eligible only when `rights_review_status` is
+`scripts/build_eligibility_manifest.py` creates a rights-eligibility manifest
+from the source-level rights register; this is not the final v1 corpus freeze.
+A record is eligible only when `rights_review_status` is
 `reviewed`, `rights_decision` and all four independent permission fields are
 `permitted`, and its terms URL, attribution requirements, reviewer, timezone-
-aware review timestamp, and page-specific evidence notes are present.
+aware UTC review timestamp, page-specific evidence notes, and source page
+revision or a valid content SHA-256 are present.
 
 The tool validates stable record identity, source-record Git blob SHA, HTTPS or
 HTTP source URL, and agreement between the recorded host and URL hostname. A
 malformed row fails the run. Ineligible rows are listed with reason codes;
 their incident content is never read. Output records preserve the source path,
-blob SHA, original URL and host, rights evidence, attribution, reviewer,
-timestamp, and four permission decisions.
+blob SHA, original URL and host, source revision/hash, rights status and
+decision, rights evidence, attribution, reviewer, timestamp, and four
+permission decisions.
 
 The manifest is deterministic: records and exclusions are sorted by record
 UUID, JSON keys are sorted, and `manifest_sha256` covers the canonical
@@ -22,7 +25,7 @@ without writing an empty manifest.
 Example:
 
 ```powershell
-uv run python scripts/freeze_eligible_corpus.py `
+uv run python scripts/build_eligibility_manifest.py `
   reports/postmortems-rights-register.csv `
   --output data/corpus/eligible-manifest.json
 ```
@@ -30,7 +33,7 @@ uv run python scripts/freeze_eligible_corpus.py `
 Reproducibility check against the same reviewed register:
 
 ```powershell
-uv run python scripts/freeze_eligible_corpus.py `
+uv run python scripts/build_eligibility_manifest.py `
   reports/postmortems-rights-register.csv `
   --output data/corpus/eligible-manifest.json `
   --verify-existing

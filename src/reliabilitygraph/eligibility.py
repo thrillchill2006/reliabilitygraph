@@ -24,6 +24,8 @@ REQUIRED_FIELDS = {
     "source_record_git_blob_sha",
     "original_source_url",
     "original_source_host",
+    "source_page_revision",
+    "original_content_sha256",
     "rights_review_status",
     "license_or_terms_url",
     "attribution_requirements",
@@ -33,7 +35,14 @@ REQUIRED_FIELDS = {
     "reviewed_at_utc",
     "notes",
 }
-UNRESOLVED_VALUES = {"", "not_assessed", "not_assessed_yet", "unknown", "pending"}
+UNRESOLVED_VALUES = {
+    "",
+    "not_assessed",
+    "not_assessed_yet",
+    "not_captured",
+    "unknown",
+    "pending",
+}
 
 
 class PermissionSet(TypedDict):
@@ -49,6 +58,10 @@ class EligibleRecord(TypedDict):
     source_record_git_blob_sha: str
     original_source_url: str
     original_source_host: str
+    source_page_revision: str
+    original_content_sha256: str
+    rights_review_status: str
+    rights_decision: str
     license_or_terms_url: str
     attribution_requirements: str
     permissions: PermissionSet
@@ -97,9 +110,11 @@ def _valid_url(value: str, *, schemes: set[str]) -> bool:
 def _validate_identity(row: dict[str, str | None], line_number: int) -> str:
     record_uuid = _value(row, "record_uuid")
     try:
-        uuid.UUID(record_uuid)
+        parsed_uuid = uuid.UUID(record_uuid)
     except (ValueError, AttributeError) as error:
         raise ValueError(f"line {line_number}: invalid record_uuid") from error
+    if str(parsed_uuid) != record_uuid:
+        raise ValueError(f"line {line_number}: record_uuid is not canonical")
 
     raw_path = _value(row, "source_record_path")
     relative_path = PurePosixPath(raw_path)
@@ -108,6 +123,7 @@ def _validate_identity(row: dict[str, str | None], line_number: int) -> str:
         or relative_path.is_absolute()
         or ".." in relative_path.parts
         or "\\" in raw_path
+        or relative_path.as_posix() != raw_path
     ):
         raise ValueError(f"line {line_number}: invalid source_record_path")
 
@@ -127,6 +143,14 @@ def _validate_identity(row: dict[str, str | None], line_number: int) -> str:
 
 def _exclusion_reasons(row: dict[str, str | None]) -> list[str]:
     reasons: list[str] = []
+    revision = _value(row, "source_page_revision").lower()
+    content_hash = _value(row, "original_content_sha256").lower()
+    if revision in UNRESOLVED_VALUES and content_hash in UNRESOLVED_VALUES:
+        reasons.append("source_version_not_pinned")
+    if content_hash not in UNRESOLVED_VALUES and re.fullmatch(
+        r"[0-9a-f]{64}", content_hash
+    ) is None:
+        reasons.append("source_content_hash_invalid")
     if _value(row, "rights_review_status").lower() != "reviewed":
         reasons.append("source_level_review_not_complete")
     if _value(row, "rights_decision").lower() != "permitted":
@@ -153,8 +177,11 @@ def _exclusion_reasons(row: dict[str, str | None]) -> list[str]:
     reviewed_at = _value(row, "reviewed_at_utc")
     try:
         parsed_date = datetime.fromisoformat(reviewed_at.replace("Z", "+00:00"))
-        if parsed_date.tzinfo is None or parsed_date.utcoffset() is None:
+        offset = parsed_date.utcoffset()
+        if offset is None:
             reasons.append("review_timestamp_missing_timezone")
+        elif offset.total_seconds() != 0:
+            reasons.append("review_timestamp_not_utc")
     except ValueError:
         reasons.append("review_timestamp_invalid")
 
@@ -199,7 +226,15 @@ def inspect_rights_register(csv_path: Path) -> EligibilityReport:
                         row, "source_record_git_blob_sha"
                     ),
                     "original_source_url": _value(row, "original_source_url"),
-                    "original_source_host": _value(row, "original_source_host"),
+                    "original_source_host": _value(
+                        row, "original_source_host"
+                    ).lower(),
+                    "source_page_revision": _value(row, "source_page_revision"),
+                    "original_content_sha256": _value(
+                        row, "original_content_sha256"
+                    ),
+                    "rights_review_status": _value(row, "rights_review_status"),
+                    "rights_decision": _value(row, "rights_decision"),
                     "license_or_terms_url": _value(row, "license_or_terms_url"),
                     "attribution_requirements": _value(
                         row, "attribution_requirements"
@@ -222,6 +257,7 @@ def inspect_rights_register(csv_path: Path) -> EligibilityReport:
         "rights_review_status must be reviewed",
         "rights_decision must be permitted",
         "all four independent permission fields must be permitted",
+        "source version must be pinned by page revision or valid SHA-256",
         "terms URL, attribution requirements, reviewer, timezone-aware review "
         "timestamp, and page-specific evidence notes are required",
     ]

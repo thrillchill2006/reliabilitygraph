@@ -19,6 +19,8 @@ FIELDNAMES = [
     "source_record_git_blob_sha",
     "original_source_url",
     "original_source_host",
+    "source_page_revision",
+    "original_content_sha256",
     "rights_review_status",
     "license_or_terms_url",
     "attribution_requirements",
@@ -39,6 +41,8 @@ def permitted_row(
         "source_record_git_blob_sha": "a" * 40,
         "original_source_url": "https://publisher.example.invalid/incident",
         "original_source_host": "publisher.example.invalid",
+        "source_page_revision": "revision-1",
+        "original_content_sha256": "",
         "rights_review_status": "reviewed",
         "license_or_terms_url": "https://publisher.example.invalid/terms",
         "attribution_requirements": "Attribution to publisher and author required",
@@ -87,6 +91,8 @@ def test_manifest_includes_only_source_level_fully_permitted_records(
         "local_storage": "permitted",
         "public_redistribution": "permitted",
     }
+    assert manifest["eligible_records"][0]["rights_decision"] == "permitted"
+    assert manifest["eligible_records"][0]["source_page_revision"] == "revision-1"
 
 
 @pytest.mark.parametrize(
@@ -100,6 +106,10 @@ def test_manifest_includes_only_source_level_fully_permitted_records(
         ("public_redistribution_permission", "not_assessed"),
         ("reviewer", ""),
         ("reviewed_at_utc", "2027-01-02T00:00:00"),
+        ("reviewed_at_utc", "2027-01-02T01:00:00+01:00"),
+        ("source_page_revision", "not_captured"),
+        ("source_page_revision", ""),
+        ("original_content_sha256", "not-a-sha256"),
         ("license_or_terms_url", ""),
         ("notes", "No content or rights review is implied by transport status."),
     ],
@@ -133,6 +143,22 @@ def test_manifest_digest_is_stable_across_register_row_order(tmp_path: Path) -> 
     assert forward_digest == reverse_digest
 
 
+def test_content_hash_can_pin_source_version_without_revision(tmp_path: Path) -> None:
+    row = permitted_row()
+    row["source_page_revision"] = ""
+    row["original_content_sha256"] = "b" * 64
+    register = tmp_path / "rights.csv"
+    write_register(register, [row])
+
+    report = inspect_rights_register(register)
+
+    assert report["eligible_count"] == 1
+    assert (
+        report["manifest"]["eligible_records"][0]["original_content_sha256"]
+        == "b" * 64
+    )
+
+
 def test_identity_mismatch_and_duplicate_ids_fail_closed(tmp_path: Path) -> None:
     mismatch = permitted_row()
     mismatch["original_source_host"] = "wrong.example.invalid"
@@ -145,6 +171,20 @@ def test_identity_mismatch_and_duplicate_ids_fail_closed(tmp_path: Path) -> None
     register = tmp_path / "duplicate.csv"
     write_register(register, [duplicate, duplicate])
     with pytest.raises(ValueError, match="duplicate record_uuid"):
+        inspect_rights_register(register)
+
+    malformed_path = permitted_row()
+    malformed_path["source_record_path"] = "data/../fixture.md"
+    register = tmp_path / "malformed-path.csv"
+    write_register(register, [malformed_path])
+    with pytest.raises(ValueError, match="invalid source_record_path"):
+        inspect_rights_register(register)
+
+    noncanonical_id = permitted_row()
+    noncanonical_id["record_uuid"] = "00000000000040008000000000000001"
+    register = tmp_path / "noncanonical-id.csv"
+    write_register(register, [noncanonical_id])
+    with pytest.raises(ValueError, match="record_uuid is not canonical"):
         inspect_rights_register(register)
 
 
@@ -183,7 +223,7 @@ def test_cli_writes_manifest_for_permitted_record(tmp_path: Path) -> None:
     register = tmp_path / "rights.csv"
     output = tmp_path / "manifest.json"
     write_register(register, [permitted_row()])
-    script = Path("scripts/freeze_eligible_corpus.py")
+    script = Path("scripts/build_eligibility_manifest.py")
 
     completed = subprocess.run(
         [
@@ -216,7 +256,7 @@ def test_cli_writes_manifest_for_permitted_record(tmp_path: Path) -> None:
         text=True,
     )
     assert verify.returncode == 0
-    assert "verified deterministic eligibility manifest" in verify.stdout
+    assert "verified deterministic rights-eligibility manifest" in verify.stdout
 
 
 def test_cli_does_not_write_empty_manifest(tmp_path: Path) -> None:
@@ -225,7 +265,7 @@ def test_cli_does_not_write_empty_manifest(tmp_path: Path) -> None:
     register = tmp_path / "rights.csv"
     output = tmp_path / "manifest.json"
     write_register(register, [row])
-    script = Path("scripts/freeze_eligible_corpus.py")
+    script = Path("scripts/build_eligibility_manifest.py")
 
     completed = subprocess.run(
         [

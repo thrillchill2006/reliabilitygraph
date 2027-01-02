@@ -1,4 +1,4 @@
-"""Freeze only records with explicit source-level permission for all use types."""
+"""Build a deterministic manifest of records permitted for all intended uses."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def main() -> int:
         return 2
 
     action = "verified" if args.verify_existing else "wrote"
-    print(f"{action} deterministic eligibility manifest: {args.output}")
+    print(f"{action} deterministic rights-eligibility manifest: {args.output}")
     return 0
 
 
