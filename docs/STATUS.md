@@ -245,16 +245,21 @@ passed. The 242-row register was compared at the PR base and head: only
 `original_source_host` changed, every host matched the hostname in its original
 URL, and all rights/content-review decisions remained blocked and unassessed.
 
-The preliminary publisher research batch is recorded in
-`docs/CORPUS/PUBLISHER_RIGHTS_ASSESSMENT.md`. It covers the ten most frequent
-hosts (88 records) with official terms evidence checked 2027-01-02. It assigns
-no per-record permission or content-quality decisions; the existing 242
-rights decisions remain unchanged. No incident narratives were retrieved.
+Publisher rights research is recorded in
+`docs/CORPUS/PUBLISHER_RIGHTS_ASSESSMENT.md`. Batches 1–2 cover 20 hosts and
+113 records (88 in batch 1; 25 in batch 2), with legal/policy evidence checked
+2027-01-02. The screen changed no per-record rights decisions. Incident
+source-page bodies were not retrieved and no content-quality rating was
+assigned. The remaining 129 records span 110 hosts.
 
-The other 154 records span 120 publisher hosts and remain pending publisher
-and page-level rights review. All 242 source records still need authorized
-content inspection before content-quality ratings can be assigned. The
-Postmortems.app collection remains a conditional expansion, not the
-Wikimedia-first v1 corpus specified in `docs/PLAN.md`. No source-page body was
-fetched or stored; brief search-result snippets were not used as content
-review.
+The scope assessment confirms the existing roadmap's Wikimedia Wikitech
+first-party pilot as v1 and Postmortems.app as a separate conditional
+expansion. Neither collection is frozen: Wikitech still needs its bounded,
+eligible subset and Gate S evidence; Postmortems.app still needs publisher and
+page-level rights review plus source-quality inspection. No ingestion is
+authorized by this screening.
+
+PR #7 remains open against `main`. At the check on 2027-01-02, its existing
+head `b35b0852eb588938365ba5e1325e493301a57f63` had the `verify` CI check
+completed successfully; subsequent documentation changes are pending commit
+and their own check run.
