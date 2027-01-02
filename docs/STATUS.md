@@ -260,8 +260,8 @@ The Postmortems.app eligible subset is not frozen; publisher and page-level
 rights review, source-quality inspection and a deterministic manifest remain
 required. No ingestion is authorized by this screening.
 
-PR #7 remains open against `main`. Its current head
-`21819f1f01c7b11d84b376a08390798a85662895` passed the `verify` check in
-GitHub Actions run `53283975517` on 2027-01-02. The workflow completed
+PR #7 remains open against `main`. The scope-correction head
+`a39f16aa4a4b2ce1c3a528d63e54aa4da0b33332` passed the `verify` check in
+GitHub Actions run `53301119692` on 2027-01-02. The workflow completed
 `uv sync --frozen --extra app`, Ruff, Pyright, pytest, and secret scanning
 successfully. No merge was performed.
