@@ -7,7 +7,9 @@ name = "reliabilitygraph"
 version = "0.1.0"
 description = "Evidence-grounded incident intelligence for distributed systems"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "pyyaml==6.0.2",
+]
 
 [project.optional-dependencies]
 app = [

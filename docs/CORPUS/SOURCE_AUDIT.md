@@ -1,14 +1,14 @@
 # Postmortems.app — Corpus Source Audit
 
-> **Audit date:** 29 December 2026  
-> **Status:** Preliminary source audit. Full field-missingness statistics, exhaustive duplicate analysis, and source-by-source rights clearance remain open.  
+> **Audit date:** 30 December 2026
+> **Status:** Pinned 242-record inventory and duplicate-candidate analysis completed. Source-by-source availability and rights clearance remain open.
 > **Candidate role:** Conditional primary incident-discovery index for ReliabilityGraph v1.  
 > **Candidate repository:** https://github.com/icco/postmortems  
 > **Published site and JSON index:** https://postmortems.app/ and https://postmortems.app/output/
 
 ## 1. Executive decision
 
-Postmortems.app is a compact index of public software incident material. The live Git repository contains **242 UUID-named Markdown records** under the data directory. The website reports **242 postmortems, 111 unique companies, and eight categories**. The records provide useful discovery metadata and links to original incident sources.
+Postmortems.app is a compact index of public software incident material. The pinned Git snapshot contains **242 UUID-named Markdown records** under the data directory. The records provide discovery metadata and links to original incident sources.
 
 It is **not a self-contained archive of 242 complete original incident reports**. The repository stores YAML metadata and a Markdown body. That body may be a short description imported from Dan Luu's index or an expanded narrative produced by the Postmortems.app enrichment workflow. The enrichment workflow fetches linked pages and uses Gemini to generate or expand descriptions. The fetched source HTML is transient in the fetch workflow and is not part of the persisted Postmortem record.
 
@@ -24,18 +24,47 @@ This is an engineering source audit, not legal advice or a rights clearance.
 |---|---|
 | Candidate repository | https://github.com/icco/postmortems |
 | Default branch | main |
-| Audited Git tree SHA | b784a45d3e5df12fd868fecc6f55c19dcf143776 |
+| Audited Git commit SHA | b784a45d3e5df12fd868fecc6f55c19dcf143776 |
+| Audited Git tree SHA | 3f58190e75a9ef4e292be02a8cf2a0bcda46345a |
 | Truncated tree response | No |
 | Tracked files under data/ | 242 |
 | Data file format | 242 Markdown files; no tracked JSON files in data/ |
-| Combined size of data Markdown files | 545,634 bytes |
-| Median Markdown file size | 2,532 bytes |
-| Smallest / largest Markdown file | 212 / 4,310 bytes |
+| Combined size of data Markdown Git blobs | 545,634 bytes |
+| Median Markdown Git blob size | 2,531.5 bytes |
+| Smallest / largest Markdown Git blob | 212 / 4,310 bytes |
 | Files smaller than 500 bytes | 31 |
 | Files smaller than 1,000 bytes | 45 |
-| Website-reported postmortems | 242 |
-| Website-reported unique companies | 111 |
-| Website-reported categories | 8 |
+
+The read-only inventory and duplicate audit was run against this exact commit.
+The commit resolves to the tree SHA above. All 242 Markdown blob paths, object
+IDs, and byte sizes were enumerated with `git ls-tree -rl`; the sizes were read
+and verified against `git cat-file --batch` blob contents. Every checked-out
+file matched its Git blob after CRLF-to-LF normalization. The earlier total of
+553,008 bytes was the Windows working-tree representation: its 7,374 additional
+CR bytes correspond exactly to the 7,374 LF bytes expanded by Git's
+`core.autocrlf` checkout conversion. It is not the Git blob total.
+
+The aggregate-only artifact is
+[`reports/postmortems-audit-b784a45.json`](../../reports/postmortems-audit-b784a45.json),
+SHA-256 `303f150202ef8f45fce2ee35ce8117a02268420cb72ec0f04481df504688d41e`.
+It contains aggregate metrics and each included file's path, Git blob SHA, and
+byte size; it contains no Markdown body or source-page content. Generate it
+from a clean checkout of the pinned upstream commit with:
+
+```text
+uv run python scripts/build_postmortems_audit_report.py \
+  --source-repo <checkout-of-icco-postmortems> \
+  --output reports/postmortems-audit-b784a45.json
+```
+
+The report was generated twice and was byte-identical both times. The source
+checkout was outside ReliabilityGraph; no upstream record files were added to
+this repository.
+
+This artifact describes the pinned dataset inventory only. It does not measure
+whether any original or archive URL is currently reachable, whether a linked
+page supports its record, or whether that page is eligible for reuse. Those are
+separate availability, relevance, and rights assessments.
 
 The Git tree was retrieved recursively and was not truncated. Every tracked file in the repository's data directory was a UUID-named Markdown file. The public JSON representation is generated separately and exposed through the website's output index; it is not committed under the data directory. The repository's .gitignore explicitly excludes output/.
 
@@ -143,13 +172,38 @@ The other end of the quality range is visible in small records inspected directl
 
 The file inventory found 31 records smaller than 500 bytes and 45 smaller than 1,000 bytes. File size alone is not a completeness measure, but sampled records confirm that some entries are only brief index summaries with sparse metadata.
 
-### 5.3 Metadata coverage limitation
+### 5.3 Metadata coverage
 
-A full field-by-field missingness report across all 242 records has **not** been computed in this audit. It would be inaccurate to claim that all records have titles, products, event dates, categories, keywords, archive URLs, or expanded narratives.
+The pinned 242-record inventory reports the following populated-field coverage.
+Null and empty values count as missing; list fields count as populated when
+they contain at least one item.
 
-The website reports these category totals:
+| Field | Populated | Missing or empty | Coverage |
+|---|---:|---:|---:|
+| uuid | 242 | 0 | 100.00% |
+| url | 242 | 0 | 100.00% |
+| archive_url | 52 | 190 | 21.49% |
+| title | 196 | 46 | 80.99% |
+| start_time | 169 | 73 | 69.83% |
+| end_time | 150 | 92 | 61.98% |
+| company | 242 | 0 | 100.00% |
+| product | 184 | 58 | 76.03% |
+| source_published_at | 119 | 123 | 49.17% |
+| source_fetched_at | 211 | 31 | 87.19% |
+| summary | 195 | 47 | 80.58% |
+| categories | 186 | 56 | 76.86% |
+| keywords | 195 | 47 | 80.58% |
 
-| Category | Website-reported assignments |
+The audit found 108 distinct non-empty company labels after case-folded
+alphanumeric normalization.
+Parsed body length ranged from 9 to 495 words, with a median of 250.5 words.
+Seventeen records were under 25 words, 34 under 50, 47 under 100, and 119
+under 250. These counts describe the stored Markdown body, not the completeness
+or accuracy of the linked original source.
+
+The audit counted these category assignments in the pinned record metadata:
+
+| Category | Inventory assignments |
 |---|---:|
 | automation | 101 |
 | cascading-failure | 38 |
@@ -181,9 +235,9 @@ The current directory validation checks records individually: URL presence/parse
 
 The canonicalizer does not establish that two different URLs refer to different incidents, and it does not normalize every possible query-string or redirect variation.
 
-**An exhaustive 242-record duplicate report has not been produced as part of this audit.** Exact canonical-URL collisions, normalized-title collisions, and content-fingerprint collisions therefore remain to be measured. The corpus must not be described as duplicate-free. Unique UUID filenames do not prove unique incidents.
+The read-only audit found one exact canonical-URL group containing two records. The URLs point to the same Chromium issue, with a comment fragment on one record. It found no duplicate normalized-title groups, normalized-body groups, near-title candidates, or near-body candidates under the documented thresholds. The URL group is a review candidate, not an automatic duplicate decision; UUID filenames do not prove unique incidents.
 
-Before benchmark construction, run deterministic grouping by canonical URL, normalized title, and content hash, then manually review candidate collisions. Multiple sources may describe one event, and one source may discuss multiple incidents; both cases require human classification rather than blind deletion.
+The audit compares normalized body fingerprints and review candidates, but it does not establish incident identity. Multiple sources may describe one event, and one source may discuss multiple incidents; those cases still require human classification rather than blind deletion.
 
 ## 7. Source URLs and provenance
 
@@ -249,7 +303,8 @@ This is a conservative engineering control, not a legal determination about any 
 - The stored narrative has no claim-level source citations or passage-level provenance.
 - The original source representation is not preserved immutably in the record.
 - Per-source reuse rights are unresolved.
-- Dataset-wide exact and near-duplicate counts have not been established.
+- One exact canonical-URL pair was identified for manual review; no other exact
+  or near-duplicate candidates met the audit's documented criteria.
 - The corpus is relatively small and category counts are imbalanced; it should not be presented as representative of all production incidents.
 
 ### Fit with ReliabilityGraph evidence requirements
@@ -273,8 +328,8 @@ A Postmortems.app Description field alone does not meet those requirements. It c
 
 ## 11. Required checks before building an ingestion adapter
 
-1. **Complete machine-readable inventory of all 242 records:** field coverage, blank values, category counts, source domains, normalized URLs, body lengths, and parse failures.
-2. **Exact and near-duplicate analysis:** canonical URL, normalized title, and content-fingerprint groups; manually review likely duplicate incidents and same-event/multi-source cases.
+1. **Review the completed machine-readable inventory of all 242 records:** confirm the recorded field coverage, category counts, source domains, body lengths, and successful parse of every tracked Markdown record against the pinned tree.
+2. **Review the identified canonical-URL pair:** determine whether it is a repeated record or a distinct comment-level source; do not remove either record automatically. The audit found no normalized-title, normalized-body, or near-duplicate candidates at its stated thresholds.
 3. **Source availability review:** classify sources as live, redirected, blocked, dead, archived-only, PDF, or non-incident page. A successful HTTP 200 response does not imply relevant content.
 4. **Record-level rights assessment:** separately establish automated retrieval, local processing/storage, attribution, and redistribution status for each selected original source.
 5. **Evidence-quality review:** compare Postmortems.app summaries with original sources; identify unsupported details or model-generated claims that must be removed or qualified.
