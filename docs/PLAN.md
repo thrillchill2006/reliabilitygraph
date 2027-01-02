@@ -2,10 +2,10 @@
 
 **Project:** Project 1 — Knowledge Graph–Augmented Retrieval for Enterprise-Like Evidence  
 **Working product:** ReliabilityGraph: Evidence-Grounded Incident Intelligence for Distributed Systems  
-**Document version:** 2.0 (revised from Claude's 4 November 2026 v1.0 draft)  
+**Document version:** 3.0 (Postmortems.app scope correction, 2 January 2027)
 **Review date:** 4 November 2026  
 **Recommended repository path:** `docs/PLAN.md`  
-**Corpus authority:** `docs/corpus/CORPUS_SPECIFICATION.md`  
+**Corpus authority:** `docs/CORPUS/CORPUS_SPECIFICATION.md`
 **Status:** **Ready to begin Phase 0, subject to the P0 account/environment checks.** The corpus and graph hypothesis are **not** yet validated.  
 **Primary principle:** **One bounded task, one verification, one evidence-backed gate at a time.**
 
@@ -15,9 +15,13 @@
 
 **Approved problem:** Build a retrospective, citation-grounded research application that helps engineers examine *historical* software incidents: what failed, which layers or dependencies were implicated, what response was documented, what corrective work followed, and what later records do or do not establish. The system must distinguish source-reported claims from our own comparisons and assumptions. It does **not** diagnose live systems, execute repairs, certify infrastructure, or make operational decisions.
 
-**Approved initial corpus ecosystem:** A small, deliberately selected snapshot of **Wikimedia Wikitech** incident reports, relevant operational context pages, and only those linked Wikimedia Phabricator records whose access and reuse conditions have been reviewed. Do not ingest all pages in an incident category as if they were all final reports. [V: dossier §§1–6; R1–R5 below]
+> **Scope correction — 2 January 2027:** Postmortems.app replaces Wikimedia Wikitech as the intended ReliabilityGraph v1 corpus. The Wikitech-first designation is superseded and is retained only as historical planning context. Wikitech is no longer a v1 prerequisite, alternative, or required comparison corpus.
 
-**Conditional expansion:** First-party GitHub, Cloudflare and Google Cloud incident/postmortem reports, after the pilot and rights review. The expansion is **not** a precondition for v1.0.
+**Approved initial corpus ecosystem:** The **Postmortems.app** collection identified by the pinned upstream snapshot `icco/postmortems` at commit `b784a45d3e5df12fd868fecc6f55c19dcf143776` (Git tree SHA `3f58190e75a9ef4e292be02a8cf2a0bcda46345a`). The initial corpus may be a rights-eligible and quality-eligible subset of the audited 242-record collection; it is not an unconditional ingest of all records or descriptions.
+
+**Selection boundary:** An eligible v1 subset requires source-level provenance, rights evidence, content-quality review, reproducible identifiers, inclusion/exclusion reasons, and a deterministic manifest checksum. Publisher-level review is necessary but not sufficient for individual-source clearance.
+
+**Historical/non-v1 material:** Wikimedia Wikitech, Wikimedia Phabricator, and other previously researched sources remain outside the approved v1 scope unless a later decision explicitly supersedes this correction. First-party GitHub, Cloudflare, Google Cloud, and Wikitech may be considered only as separately approved later generalization work.
 
 **Unproven thesis:** For some cross-document questions, **relationship-aware evidence retrieval** will recover more complete and more faithfully qualified supporting evidence than well-engineered lexical/vector search, iterative retrieval, explicit-link expansion, SQL evidence queries or long-context reading.
 
@@ -30,8 +34,8 @@
 | Dimension | Status on 4 Nov 2026 | Completion evidence |
 |---|---|---|
 | Problem rationale | **[V] supported** by documented incident-learning workflow | Dossier and first-party Wikitech process page |
-| Pilot corpus candidates | **[V] selected URLs exist**; final eligible snapshot **[U]** | P1 source manifest, hashes, rights notes |
-| Full Phabricator evidence chain | **[U]** partly reported by previous research; not gold-ready | P1 primary record inspection and attribution review |
+| Pilot corpus candidates | **[V] Postmortems.app 242-record inventory is pinned**; final eligible subset **[U]** | P1 inventory manifest, source hashes, rights notes |
+| Individual source evidence chain | **[U]** 242 original sources require separate page-level review | P1 source availability, provenance and rights evidence |
 | Genuine multi-document benchmark | **[P]** | P2 reviewed evidence-set annotations |
 | Graph improvement over simpler retrieval | **[U]** | P6/P8 comparative experiments |
 | Neo4j requirement | **Not established** | Gate G + optional P10a comparison |
@@ -437,13 +441,13 @@ A small [Architecture Decision Record](https://adr.github.io/) (`docs/adr/NNN-*.
 
 **Gate P0:** Everything above evidenced. **If unavailable credentials are the only blocker, do not stall:** continue using mock/local modes, record the limitation.
 
-### Phase P1 — Authorized acquisition, corpus selection and frozen snapshot (estimate ~12 h) → Gate S
+### Phase P1 — Authorized Postmortems.app acquisition, source selection and frozen snapshot (estimate ~12 h) → Gate S
 
 **Objective:** Establish what actually exists, can be used, and is worth indexing.
 
 **Sequential tasks**
 
-- **P1-T1:** Review and record the **current** Wikimedia access/robot terms, wiki licensing, and Phabricator-specific rights; choose permitted current-page fetch interface. Document user agent, pacing, retries and failure behavior.
+- **P1-T1:** Complete publisher and individual-source rights review for the 242 pinned Postmortems.app records. Record applicable terms, page-specific licenses/notices, historical applicability, and independent decisions for automated retrieval, processing, local storage and public redistribution. Do not infer permission from public transport checks.
 - **P1-T2:** Select a small, mixed-family candidate list from W2; inspect sources manually and mark eligibility, draft/final status, event/publication context and inclusion reasons.
 - **P1-T3:** Implement respectful current-page fetch to local storage; capture local hash, retrieved date and available revision identifiers. **Do not crawl old revisions or bulk-download external attachments.**
 - **P1-T4:** Implement section parser plus evidence-span anchoring; unit-test on hand-reviewed pages, including missing dates, markup and drafts. Stable gold anchors must not depend on chunk size.
@@ -469,7 +473,7 @@ A small [Architecture Decision Record](https://adr.github.io/) (`docs/adr/NNN-*.
 
 **Verification:** All gold anchors resolve; no source-labeled R/U evidence is treated as verified; each question lists intended source set and unacceptable inferences; answerability and evidence-set counts are reviewed; toy oracle scores as expected while empty/random baselines do not; gold/test set is hash-frozen and committed through reviewed PRs.
 
-**Gate Q:** Sufficient genuine, non-artificial multi-source tasks (target ≥12–15), at least several negative/false-analogy cases, valid split, rubrics and preregistration. **If this fails:** a limited Wikitech expansion can be a separate P1/P2 revision; if still unsupported, record a **corpus rejection/pivot** rather than forcing graph queries.
+**Gate Q:** Sufficient genuine, non-artificial multi-source tasks (target ≥12–15), at least several negative/false-analogy cases, valid split, rubrics and preregistration. The eligible questions must use Postmortems.app records with independently reviewed original-source evidence. **If this fails:** refine or narrow the eligible Postmortems.app subset as a separate P1/P2 revision; if still unsupported, record a **corpus rejection/pivot** rather than forcing graph queries.
 
 ### Phase P3 — Baseline RAG core (estimate ~14 h) → Gate B
 
@@ -511,7 +515,7 @@ A small [Architecture Decision Record](https://adr.github.io/) (`docs/adr/NNN-*.
 **Sequential tasks**
 
 - **P5-T1:** R2 decomposed/iterative retrieval with bounded passes, calls and tokens; deterministic safety limits.
-- **P5-T2:** R3 Wikitech hyperlink expansion: source link -> permitted source -> supporting passage, with hop budget and cycle checks.
+- **P5-T2:** R3 permitted original-source/explicit-link expansion for the Postmortems.app eligible subset: source link -> permitted supporting passage, with hop budget and cycle checks. Do not introduce unreviewed Wikitech sources as v1 evidence.
 - **P5-T3:** R4 long-context reference with explicit corpus token accounting. If full set cannot fit or costs are unacceptable, use a stated bounded strategy instead of claiming full-context parity.
 - **P5-T4:** Normalize query budget, generator prompt/version, evidence format and attribution across systems; write a comparison harness and test equality where relevant.
 - **P5-T5:** Run dev comparisons; measure cost/latency including extra retrieval rounds; publish the strongest non-graph result and its failures.
@@ -593,7 +597,7 @@ A small [Architecture Decision Record](https://adr.github.io/) (`docs/adr/NNN-*.
 
 - **X1 (rights/acquisition):** verify GitHub/Cloudflare/Google Cloud source terms and build an official URL registry; choose a modest number of first-party detailed reports, not status-only fragments.
 - **X2 (normalization):** define provider-aware event, publication, symptom, cause and mitigation labels; preserve different reporting granularity and do not force all sources into one simplistic cause ontology.
-- **X3 (independent evidence):** create new, genuine cross-provider question/evidence chains; test whether relationship patterns generalize beyond Wikimedia wording, links and incident conventions.
+- **X3 (independent evidence):** only after v1 is frozen, create genuine cross-provider question/evidence chains and test whether relationship patterns generalize beyond Postmortems.app publication conventions. This is optional and never a v1 prerequisite.
 - **X4 (cost and release):** rerun the winning baseline and relationship method on the **same** expanded corpus; report both gains and regressions, rights and incremental maintenance costs; only then promote the expansion to a public release.
 
 **No automatic P10 expansion** if P6/G says relations are not useful, unless a separately documented experiment explicitly hypothesizes why the new source family would change that answer.
@@ -627,7 +631,7 @@ The phase-hour estimates are **rough prioritization guides**; P1 access and righ
 
 | Failure | Evidence-based response | Portfolio outcome |
 |---|---|---|
-| Wikitech data inaccessible or rights unclear | Smaller permitted snapshot, exclude dubious tasks, record access failure | Still possible to demonstrate baseline on rights-checked public pages |
+| Postmortems.app data or source rights are unclear | Freeze only the eligible subset, exclude or defer blocked records, and report unresolved sources | Still possible to demonstrate baseline on the rights-checked subset |
 | Fewer than useful multi-document questions | Inspect broader incident families once; then reconsider corpus | A valid rejected-corpus decision, not a forced graph benchmark |
 | Long-context/iterative retrieval wins | Keep simpler method; explain why | A rigorous retrieval evaluation project, not a graph-win claim |
 | R6a wins but R6b fails | Report extraction bottleneck, human curation cost; simplify | Clear learning about graph representation versus automation |
@@ -664,8 +668,8 @@ The phase-hour estimates are **rough prioritization guides**; P1 access and righ
 ### Rights, attribution and responsible explanations
 
 - [ ] Each included source has source URL, status, acquisition route, snapshot date/hash and documented reuse decision.
-- [ ] Wikitech text attribution/share-alike obligations implemented where applicable; external embedded media not inherited under wiki text terms.
-- [ ] Phabricator/task comments excluded or linked-only until permission/terms are established.
+- [ ] Postmortems.app source terms and attribution obligations implemented page by page where applicable; upstream index, archive, publisher and source licenses remain distinct.
+- [ ] Wikitech/Phabricator material is not acquired or used as a v1 corpus prerequisite.
 - [ ] Cross-provider texts not redistributed unless each publisher's applicable terms permit; default to link-backed evidence.
 - [ ] Source pages or authors are not treated as infallible; attribution and uncertainty are visible.
 - [ ] No claim that a dated recommendation was necessarily implemented, caused later success, or reflects current system behavior.
@@ -819,8 +823,8 @@ The user-provided BASWE.ai PDF's Project 1 describes five skills-oriented phases
 
 | Question | When it must be resolved | Responsible evidence | Stop condition |
 |---|---|---|---|
-| Is Wikitech acquisition allowed and reproducible at pilot scale? | P1/S | Policy links, request logs, frozen manifest | No permitted acquisition |
-| Are task comments/attachments reusable? | P1/S | Phabricator-specific rights/access notes | Link-only or exclude; do not silently copy |
+| Are all 242 Postmortems.app records traceable to the pinned inventory? | P1/S | UUID set, source URLs, Git blob paths, deterministic manifest | Incomplete or unmatched inventory |
+| Are individual source retrieval, processing, storage and redistribution rights established? | P1/S | Terms/license URLs, historical applicability, page notices, reviewer evidence | Exclude blocked or unresolved records |
 | Do ≥12–15 meaningful questions truly require multiple independent records? | P2/Q | Manually reviewed minimum evidence sets | No non-artificial cross-document test set |
 | Can gold claims be grounded without private operations information? | P2/Q | Source-span review and unknown labels | Key conclusions unverifiable |
 | Are model/provider credits and hosting safe within budget? | P0/P4 | Actual account and deploy checks | Must use capped or static/offline mode |
@@ -844,7 +848,7 @@ The user-provided BASWE.ai PDF's Project 1 describes five skills-oriented phases
 ### Original project / supplied corpus
 
 - **BASWE.ai, _Build These Six Projects_, Project 1: Knowledge Graph RAG for Enterprise Data.** User-supplied PDF; original five phases and portfolio expectations independently reviewed in this session. Source is user-provided, not an external link.
-- **ReliabilityGraph — Corpus Specification, Source Dossier, and Selection Rationale**, provided in this conversation; source for Wikitech candidate list, V/R/P/U distinctions, corpus choice and unresolved task-chain details. Repository destination: `docs/corpus/CORPUS_SPECIFICATION.md`.
+- **ReliabilityGraph — Corpus Specification, Source Dossier, and Selection Rationale**, provided in this conversation; historically documents the superseded Wikitech candidate direction and later Postmortems.app scope correction. Repository destination: `docs/CORPUS/CORPUS_SPECIFICATION.md`.
 - **ReliabilityGraph: Project 1 Master Development Plan**, Claude v1.0 draft, 4 November 2026; baseline for the revisions documented in §18.
 
 ### Reference implementations and methodology

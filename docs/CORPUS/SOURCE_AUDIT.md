@@ -353,11 +353,19 @@ At minimum, a ReliabilityGraph source record should retain:
 
 Do not infer these values merely because Postmortems.app has a similarly named field.
 
-## 13. Existing project documentation conflict
+## 13. Project scope correction
 
-The live ReliabilityGraph docs/CORPUS/CORPUS_SPECIFICATION.md still names Wikimedia Wikitech as the primary corpus. The live data/corpus/selection_notes.md describes a five-page Wikitech pilot, while docs/STATUS.md records a 19-document local Wikitech snapshot. The supplied project handover records a later decision to evaluate Postmortems.app as the primary v1 corpus.
+The 2 January 2027 project-scope correction makes Postmortems.app the
+intended ReliabilityGraph v1 corpus and supersedes the earlier Wikimedia
+Wikitech-first designation. Wikitech-specific research and any local Wikitech
+snapshot remain historical or separately scoped; they must not be silently
+combined with Postmortems.app or treated as v1 prerequisites.
 
-This audit does not silently overwrite the earlier corpus dossier or alter the current local corpus. Once the Postmortems.app rights and evidence-quality gates are resolved, update the canonical corpus specification and status documentation so the selected source, local snapshot, and audit decision agree.
+This audit remains a conservative index/candidate assessment. It does not
+clear any original source or change per-record rights decisions. The canonical
+corpus specification and status now distinguish the Postmortems.app
+discovery inventory from eligible source evidence and track the remaining
+rights and content-quality gates.
 
 ## 14. Source register
 
@@ -378,7 +386,7 @@ This audit does not silently overwrite the earlier corpus dossier or alter the c
 | S13 | https://postmortems.app/output/ | Published index of individual JSON records. |
 | S14 | https://postmortems.app/output/01494547-7ee9-4169-a0c0-d921fa309d83.json | Inspected example of a richer JSON record and expanded description. |
 | S15 | https://github.com/thrillchill2006/reliabilitygraph/blob/main/docs/STATUS.md | Current ReliabilityGraph phase, local corpus state, and gate status. |
-| S16 | https://github.com/thrillchill2006/reliabilitygraph/blob/main/docs/CORPUS/CORPUS_SPECIFICATION.md | Existing Wikitech-first corpus specification requiring reconciliation. |
+| S16 | https://github.com/thrillchill2006/reliabilitygraph/blob/main/docs/CORPUS/CORPUS_SPECIFICATION.md | Canonical corpus specification updated to supersede Wikitech-first scope and define Postmortems.app v1 eligibility. |
 
 ---
 

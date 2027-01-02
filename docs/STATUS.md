@@ -236,3 +236,37 @@ The roadmap and corpus specification are authoritative. Each task is completed
 with targeted evidence before the next task begins. Do not copy credentials,
 raw uncertain-rights source content, or unverified benchmark claims into this
 repository.
+
+## Postmortems.app publisher-rights research
+
+PR #6, which populated `original_source_host` for the rights register, merged
+to `main` as `2c2e134e56f93ce27948c6e0e1cbb062b761d549`. Its `verify` CI check
+passed. The 242-row register was compared at the PR base and head: only
+`original_source_host` changed, every host matched the hostname in its original
+URL, and all rights/content-review decisions remained blocked and unassessed.
+
+Publisher rights research is recorded in
+`docs/CORPUS/PUBLISHER_RIGHTS_ASSESSMENT.md`. Batches 1–4 screen 49 hosts and
+161 records (88 in batch 1; 25 in batch 2; 30 in batch 3; 18 in batch 4),
+with legal/policy evidence checked 2027-01-02. Batch 3 conclusions were
+narrowed where cited policies govern customer services or do not establish
+page-level/historical rights. These are publisher-level screens, not source
+clearance. The work changed no per-record rights decisions; incident source
+page bodies were not retrieved. The remaining 81 records span 81 hosts.
+Content-quality review remains outstanding for all 242 records.
+
+The project scope was corrected on 2027-01-02: **Postmortems.app is the
+intended ReliabilityGraph v1 corpus**. The former Wikimedia Wikitech-first
+designation is superseded and retained only as historical planning context.
+Wikitech is not a v1 prerequisite, alternative pilot or required comparison.
+The Postmortems.app eligible subset is not frozen; publisher and page-level
+rights review, source-quality inspection and a deterministic manifest remain
+required. No ingestion is authorized by this screening.
+
+PR #7 remains open against `main`; no merge was performed. Before this
+publisher-research update, PR head
+`dec2814be5610a3599d97c889c581058c45baae0` passed the `verify` check in
+GitHub Actions run `53301500192`. That run completed
+`uv sync --frozen --extra app`, Ruff, Pyright, pytest, and secret scanning.
+This prior-head result is not evidence for the new commit; check GitHub Actions
+for the exact pushed head before reporting its CI result.
