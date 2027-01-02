@@ -61,20 +61,20 @@ page-level review.
 
 ### Preliminary source eligibility summary
 
-These are screening counts for this batch, not final per-record decisions:
+These are mutually exclusive publisher-level screening counts, not final
+per-record decisions:
 
 | Screening result | Publisher hosts | Mapped records |
 |---|---:|---:|
-| At least one `restricted` permission signal | 3 | 27 |
-| Overall publisher signal `unclear` (one or more permissions unresolved) | 7 | 61 |
+| At least one permission `restricted`; other permissions may be unclear | 4 | 39 |
+| No permission established; all four remain `unclear` | 6 | 49 |
 | `permitted` | 0 | 0 |
 | `excluded` | 0 | 0 |
 
 AWS and Medium have restricted signals across all four intended uses; Honeycomb
-has a restricted automated-retrieval signal. Cloudflare has a restricted
-redistribution signal and an unresolved conditional automated-bot rule, so it
-is counted as unclear overall. Existing per-record eligibility remains blocked
-for all 88.
+has a restricted automated-retrieval signal; Cloudflare has a restricted
+redistribution signal and an unresolved conditional automated-bot rule.
+Existing per-record eligibility remains blocked for all 88.
 
 ## Content relevance and quality
 
