@@ -269,10 +269,8 @@ git diff --check
 No output; clean
 ```
 
-PR #8 is open on the prior eligibility-only head
-`9e8186d3185618dd32e7c9cd70721fbaeec62abc`; its `verify` check passed in
-Actions run `53305073730`. No CI result is claimed for the parser changes
-below, which have not yet been pushed.
+PR #8 is open at `c23d7d098cf8fafcb09103ab0e74420bfb8b1bd3`. Its `verify`
+check passed for that exact head in Actions run `53305476534`.
 
 ## Synthetic rights-gated parsing
 
@@ -287,7 +285,7 @@ Postmortems.app content was read or ingested.
 The actual source-level gate still excludes all 242 Postmortems.app records, so
 the parser has no authorized production input yet.
 
-Observed validation before publishing parser changes:
+Observed local validation before publishing parser changes:
 
 ```text
 uv run pytest
@@ -301,6 +299,11 @@ No known credential patterns found
 git diff --check
 No output; clean
 ```
+
+The parser milestone was committed as `c23d7d0` (`feat: add rights-gated
+markdown chunking`) and pushed to `feat/rights-eligibility-gate`. No source
+records are eligible, so this parser is tested only with labelled synthetic
+fixtures and is not connected to production ingestion.
 
 ## Working rules
 
