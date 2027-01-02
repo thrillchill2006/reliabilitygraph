@@ -236,3 +236,25 @@ The roadmap and corpus specification are authoritative. Each task is completed
 with targeted evidence before the next task begins. Do not copy credentials,
 raw uncertain-rights source content, or unverified benchmark claims into this
 repository.
+
+## Postmortems.app publisher-rights research
+
+PR #6, which populated `original_source_host` for the rights register, merged
+to `main` as `2c2e134e56f93ce27948c6e0e1cbb062b761d549`. Its `verify` CI check
+passed. The 242-row register was compared at the PR base and head: only
+`original_source_host` changed, every host matched the hostname in its original
+URL, and all rights/content-review decisions remained blocked and unassessed.
+
+The preliminary publisher research batch is recorded in
+`docs/CORPUS/PUBLISHER_RIGHTS_ASSESSMENT.md`. It covers the ten most frequent
+hosts (88 records) with official terms evidence checked 2027-01-02. It assigns
+no per-record permission or content-quality decisions; the existing 242
+rights decisions remain unchanged. No incident narratives were retrieved.
+
+The other 154 records span 120 publisher hosts and remain pending publisher
+and page-level rights review. All 242 source records still need authorized
+content inspection before content-quality ratings can be assigned. The
+Postmortems.app collection remains a conditional expansion, not the
+Wikimedia-first v1 corpus specified in `docs/PLAN.md`. No source-page body was
+fetched or stored; brief search-result snippets were not used as content
+review.
