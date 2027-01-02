@@ -230,6 +230,81 @@ uv run python scripts/check_secrets.py
 No known credential patterns found
 ```
 
+## Source-level rights eligibility gate
+
+Added `src/reliabilitygraph/eligibility.py` and
+`scripts/build_eligibility_manifest.py` to fail closed before corpus freezing.
+Eligibility requires a completed source-level review, an explicit `permitted`
+rights decision and four independent `permitted` decisions (automated
+retrieval, processing, local storage, public redistribution), plus source
+identity/version, terms, attribution, reviewer, UTC timestamp and page-specific
+evidence.
+The output preserves provenance, records exclusions by stable reason codes,
+sorts deterministically and includes a manifest checksum. The writer does not
+overwrite an existing manifest; the CLI refuses to write an empty one.
+
+The committed 242-record Postmortems.app register currently yields 0 eligible
+and 242 excluded records. The expected nonzero exit confirms that no manifest
+was created; no record content was read, no register fields changed, and no
+source is cleared. Source-level permissions and content-quality review remain
+the blockers before any Postmortems.app record can be ingested or frozen.
+PR #7 remains unmerged; its state is not changed by this eligibility tool.
+
+Observed validation on `feat/rights-eligibility-gate`, based on `origin/main`:
+
+```text
+$env:UV_LINK_MODE = 'copy'; uv sync --frozen --extra app
+exit 0
+uv run pytest
+109 passed, 1 Starlette/AnyIO deprecation warning
+uv run ruff check .
+All checks passed
+uv run pyright
+0 errors, 0 warnings, 0 informations
+uv run python scripts/check_secrets.py
+No known credential patterns found
+uv run python scripts/build_eligibility_manifest.py reports\postmortems-rights-register-b784a45.csv --output data\corpus\postmortems-eligibility.json
+exit 1 as expected; eligible=0 excluded=242; no manifest written
+git diff --check
+No output; clean
+```
+
+PR #8 is open at `c23d7d098cf8fafcb09103ab0e74420bfb8b1bd3`. Its `verify`
+check passed for that exact head in Actions run `53305476534`.
+
+## Synthetic rights-gated parsing
+
+Added `src/reliabilitygraph/ingestion.py` for deterministic Markdown section
+parsing and bounded overlapping chunking. It accepts an `EligibleRecord`,
+revalidates its four permission dimensions and provenance, and preserves
+source/version hashes, rights evidence, attribution, review metadata, section
+paths, paragraph-local offsets, and stable chunk IDs. It performs no network
+requests and opens no files. The tests use labelled synthetic text only; no
+Postmortems.app content was read or ingested.
+
+The actual source-level gate still excludes all 242 Postmortems.app records, so
+the parser has no authorized production input yet.
+
+Observed local validation before publishing parser changes:
+
+```text
+uv run pytest
+118 passed, 1 Starlette/AnyIO deprecation warning
+uv run ruff check .
+All checks passed
+uv run pyright
+0 errors, 0 warnings, 0 informations
+uv run python scripts/check_secrets.py
+No known credential patterns found
+git diff --check
+No output; clean
+```
+
+The parser milestone was committed as `c23d7d0` (`feat: add rights-gated
+markdown chunking`) and pushed to `feat/rights-eligibility-gate`. No source
+records are eligible, so this parser is tested only with labelled synthetic
+fixtures and is not connected to production ingestion.
+
 ## Working rules
 
 The roadmap and corpus specification are authoritative. Each task is completed
