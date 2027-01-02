@@ -246,11 +246,11 @@ passed. The 242-row register was compared at the PR base and head: only
 URL, and all rights/content-review decisions remained blocked and unassessed.
 
 Publisher rights research is recorded in
-`docs/CORPUS/PUBLISHER_RIGHTS_ASSESSMENT.md`. Batches 1–2 cover 20 hosts and
-113 records (88 in batch 1; 25 in batch 2), with legal/policy evidence checked
-2027-01-02. The screen changed no per-record rights decisions. Incident
-source-page bodies were not retrieved and no content-quality rating was
-assigned. The remaining 129 records span 110 hosts.
+`docs/CORPUS/PUBLISHER_RIGHTS_ASSESSMENT.md`. Batches 1–3 cover 35 hosts and
+143 records (88 in batch 1; 25 in batch 2; 30 in batch 3), with legal/policy
+evidence checked 2027-01-02. The screen changed no per-record rights
+decisions. Incident source-page bodies were not retrieved and no
+content-quality rating was assigned. The remaining 99 records span 95 hosts.
 
 The project scope was corrected on 2027-01-02: **Postmortems.app is the
 intended ReliabilityGraph v1 corpus**. The former Wikimedia Wikitech-first

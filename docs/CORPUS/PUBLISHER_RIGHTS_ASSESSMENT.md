@@ -1,18 +1,18 @@
 # Postmortems.app Publisher Rights Assessment
 
 > **Status:** Preliminary research; not legal advice or legal clearance.
-> **Research batches:** 1–2 of approximately 13 planned publisher batches.
+> **Research batches:** 1–3 of approximately 13 planned publisher batches.
 > **Evidence checked:** 2027-01-02.
-> **Records screened:** 113 of 242 records across 20 publisher hosts.
+> **Records screened:** 143 of 242 records across 35 publisher hosts.
 > **Decision effect:** None. The rights register remains `not_assessed` and
 > `blocked_pending_source_level_review` for every record.
 
 ## Scope and method
 
-This batch examines current official publisher terms and policies for the ten
-most frequent hosts in
+This report examines current official publisher terms and policies for publisher
+hosts in
 [`postmortems-rights-register-b784a45.csv`](../../reports/postmortems-rights-register-b784a45.csv).
-The domain counts total 88 records. The CSV retains the per-record UUID,
+The CSV retains the per-record UUID,
 original URL, archive URL, and source-record blob identity; this report does
 not replace that mapping.
 
@@ -235,12 +235,49 @@ unassessed. All 242 records still require authorized, source-level content
 inspection for relevance and quality. No individual-page exception review is
 complete, and no existing rights decision changed.
 
+## Publisher research batch 3
+
+**Coverage:** fifteen additional hosts and 30 mapped records. This remains a
+host-level screening pass. The original URLs and UUIDs are in the
+[rights register](../../reports/postmortems-rights-register-b784a45.csv).
+Evidence checked 2027-01-02. No page body was downloaded, and no register field
+was changed.
+
+| Host | Records | Publisher/controller and authoritative evidence | Automated retrieval | Processing | Local storage | Public redistribution | Applicability and unresolved evidence |
+|---|---:|---|---|---|---|---|---|
+| `status.pagerduty.com` | 2 | PagerDuty's status hostname appears to publish incident entries, but PagerDuty's [Terms of Service](https://www.pagerduty.com/terms-%20of-service/) govern its hosted services/customer relationship. No status-page content reuse license was established. | `unclear` | `unclear` | `unclear` | `unclear` | Identify the status-site operator, page-specific terms/notices, authorship and historical terms for these entries. |
+| `m.signalvnoise.com` | 2 | 37signals LLC [Terms of Service](https://37signals.com/policies/terms/) reserve company/licensor rights in Services and prohibit duplicate/copy/reuse of HTML/CSS/JavaScript/visual design without written permission. User-submitted materials remain user-owned. | `unclear` | `unclear` | `unclear` | `unclear` | The text restriction is not explicit for blog prose. Determine author/publisher ownership, publication-era terms and page notices. |
+| `help.salesforce.com` | 2 | Salesforce [Website Terms](https://www.salesforce.com/company/legal/sfdc-website-terms-of-service/) say site content may not be used without permission or law. [Salesforce Intellectual Property](https://www.salesforce.com/company/legal/intellectual-property/) lists website text and images as copyrighted works. | `restricted` | `restricted` | `restricted` | `restricted` | No source-wide or page-specific reuse grant was located. Historical versions and possible support/attribution exceptions remain unresolved. |
+| `circleci.com` | 2 | CircleCI [Website Terms of Use](https://circleci.com/legal/terms-of-use/) limit CircleCI Content to personal, non-commercial use and prohibit copying, downloading, publishing, distribution or other reuse. | `restricted` | `restricted` | `restricted` | `restricted` | Terms are directly applicable to circleci.com. No explicit permission for a public corpus or model processing was established. Check publication-era terms and third-party material. |
+| `status.discordapp.com` | 2 | Discord [Terms of Service](https://discord.com/terms?status=live) say Discord retains intellectual-property rights in Discord-authored content and third-party rights remain separate. Historical terms versions are archived, but no status-page reuse grant was located. | `unclear` | `unclear` | `unclear` | `unclear` | Confirm status-page operator, publication dates, governing terms at those dates, author/controller and page-specific notices. |
+| `blog.heroku.com` | 2 | Heroku's [agreements page](https://www.heroku.com/policy/agreements/) lists customer and product agreements. It does not establish rights to public blog articles or incident-review text. | `unclear` | `unclear` | `unclear` | `unclear` | Confirm whether blog pages link to separate website terms, publication-era ownership and authorship, and embedded third-party material. |
+| `www.reddit.com` | 2 | Reddit's [User Agreement](https://redditinc.com/policies/user-agreement-august-16-2024) says user content remains separate, all Reddit Materials remain Reddit/third-party property, scraping is prohibited except under permitted robots.txt or separate agreement, and redistribution requires rights. | `restricted` (automated scraping); `unclear` (processing/storage) | `unclear` | `unclear` | `restricted` absent individual rights | Identify each author/controller, whether Reddit or a user owns the post, publication-era terms and exact reuse basis. |
+| `gocardless.com` | 2 | GoCardless provides [website terms](https://gocardless.com/legal/customers) and commercial agreement pages, but no page-specific reuse license or publisher-level blog-license evidence was established. | `unclear` | `unclear` | `unclear` | `unclear` | Check each blog page footer, publication-era terms, author ownership and third-party embedded material. |
+| `www.datadoghq.com` | 2 | Datadog [Website Terms](https://www.datadoghq.com/legal/terms/) reserve Datadog/licensor rights and grant only limited, revocable, personal, non-commercial access/display for Site Content. | `restricted` | `restricted` | `restricted` | `restricted` | Terms are directly applicable to datadoghq.com. No corpus/public redistribution license was established. Verify whether blog pages link to these terms and whether third-party material creates exceptions. |
+| `blog.sentry.io` | 2 | Sentry's [Terms of Service](https://sentry.io/terms/) govern the customer service and retain Sentry/licensor rights. No public blog reuse license was established. | `unclear` | `unclear` | `unclear` | `unclear` | Confirm which terms govern the blog, publication-era terms, authorship, page notices and embedded third-party material. |
+| `slackhq.com` | 2 | Slack legal materials govern Slack Services, workspace users and customer content; they do not establish a reuse grant for public SlackHQ blog prose. | `unclear` | `unclear` | `unclear` | `unclear` | Identify publisher/controller and page-specific notice/terms at the historical publication dates. |
+| `hacks.mozilla.org` | 2 | Mozilla [Websites & Communications Terms](https://www.mozilla.org/about/legal/terms/mozilla/) say Mozilla-authored communications are generally shared under open licenses, while third-party content may carry separate notices or require permission. | `unclear` | `unclear` | `unclear` | `unclear` | The general open-license statement is not a complete page clearance. Inspect each page's footer/license notice, imported quotations/media and author-specific terms. |
+| `lkml.org` | 2 | LKML mirrors Linux kernel mailing-list posts. Kernel.org [legal disclaimer](https://cdn.kernel.org/legal.html) covers kernel.org content under CC BY-SA 4.0, subject to third-party contributor copyrights and distributed software licenses. LKML itself has no verified reuse grant. | `unclear` | `unclear` | `unclear` | `unclear` | Do not treat lkml.org mirroring or kernel.org terms as a license for each mailing-list author's post. Obtain author/controller and page-specific copyright evidence for both 2009/2012 messages. |
+| `github.com` | 2 | GitHub [Terms of Service](https://docs.github.com/terms-of-service) distinguish repository/User Content and public fork licenses. One record is GitHub-authored blog history; the other is a Valve-authored GitHub issue. | `unclear` | `unclear` | `unclear` | `unclear` | No GitHub-wide license was established for historical blog text or issue prose. Check page-specific license/notices and each author/controller's rights. |
+| `slack.engineering` | 2 | Slack Engineering is a Slack-operated technical publication, but no separate article reuse/license evidence was located. Slack service terms do not establish a public article redistribution grant. | `unclear` | `unclear` | `unclear` | `unclear` | Identify publication-era terms, article authors, page notices and third-party embedded material. |
+
+### Batch 3 content-quality and eligibility result
+
+No original source page was retrieved or reviewed. The 30 records therefore
+remain `unverifiable` and `not_inspected`. The direct restrictions in the
+Salesforce, CircleCI and Datadog terms are current-site screening signals, not
+findings for historical page ownership or publication-era terms.
+
+Across batches 1–3, screening has touched 35 hosts and 143 records. The
+remaining 99 records span 95 hosts. No individual source is cleared, and no
+existing per-record rights or content-review decision changed.
+
 ## Remaining work
 
-The other 129 records span 110 publisher hosts outside the first two batches.
-They require bounded publisher batches, authoritative terms evidence,
-publication-period
-and page-specific applicability checks, and explicit handling of third-party
-content. All 242 records still require authorized source-content inspection
-before assigning content-quality ratings. No source is eligible for ingestion
-or redistribution based on this batch.
+The remaining 99 records span 95 publisher hosts outside the three completed
+batches. They require bounded publisher batches, authoritative terms evidence,
+publication-period and page-specific applicability checks, and explicit
+handling of third-party content. All 242 records still require authorized
+source-content inspection before assigning content-quality ratings. No source
+is eligible for ingestion or redistribution based on the completed preliminary
+batches.
