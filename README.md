@@ -44,6 +44,12 @@ results, decisions, and next task. The authoritative roadmap is
 [docs/PLAN.md](docs/PLAN.md); corpus selection and source boundaries are
 defined in [docs/CORPUS/CORPUS_SPECIFICATION.md](docs/CORPUS/CORPUS_SPECIFICATION.md).
 
+The 2 January 2027 scope correction designates Postmortems.app as the intended
+ReliabilityGraph v1 corpus. Wikimedia Wikitech is superseded as a v1
+prerequisite or competing pilot. No Postmortems.app record is approved for
+ingestion or redistribution until the applicable record-level rights,
+provenance and content-quality gates are passed.
+
 ## Boundaries
 
 This project does not access live systems, execute repairs, certify

@@ -115,42 +115,36 @@ No source-page bodies were reviewed in this batch. Therefore:
 
 ## v1 corpus recommendation and roadmap alignment
 
-The current [`docs/PLAN.md`](../PLAN.md) identifies Wikimedia Wikitech as the
-approved initial corpus and describes first-party GitHub, Cloudflare, and
-Google Cloud reports as a conditional expansion after the pilot and rights
-review. This Postmortems.app collection is not the plan's approved v1 corpus.
-For this batch, recommend **exclude these 88 records from v1**; retain them as
-blocked candidates for a separately approved expansion only after the remaining
-publishers and page-level exceptions are reviewed. This does not substitute for
-the plan's Wikimedia rights and quality gates.
+The current [`docs/PLAN.md`](../PLAN.md) and
+[`CORPUS_SPECIFICATION.md`](CORPUS_SPECIFICATION.md) designate
+Postmortems.app as the intended v1 corpus. The former Wikitech-first
+designation is superseded and is retained only as historical planning context.
+For this batch, these 88 records remain **blocked candidates** until
+publisher-level and page-level evidence is complete. No source is approved for
+the v1 freeze based on this report alone.
 
 ## Scope assessment: Wikimedia Wikitech versus Postmortems.app
 
-The approved v1 starting corpus remains **Wikimedia Wikitech**, not
-Postmortems.app. This follows both [`docs/PLAN.md`](../PLAN.md) §0 and
-[`docs/CORPUS/CORPUS_SPECIFICATION.md`](CORPUS_SPECIFICATION.md) §§1 and 5.
-No scope revision is proposed or implied here.
+The approved v1 corpus direction is now **Postmortems.app**, not Wikimedia
+Wikitech. This is an explicit scope correction documented in
+[`docs/PLAN.md`](../PLAN.md) §0 and
+[`docs/CORPUS/CORPUS_SPECIFICATION.md`](CORPUS_SPECIFICATION.md).
+Wikimedia Wikitech is no longer a required pilot or competing v1 corpus.
 
-### Why Wikitech was selected
+### Historical rationale, now superseded
 
-The plan ties Wikitech to a documented incident-learning workflow: the
-first-party [Incident review ritual](https://wikitech.wikimedia.org/wiki/Incident_review_ritual)
-describes variable incident-report quality and the difficulty of extracting
-lessons across documents. The candidate collection deliberately mixes incident
-reports, operational runbooks, and selected follow-up records, creating a
-testable path across symptoms, systems, response, and documented actions.
-The source dossier identifies candidate families with different mechanisms
-(database/read-only, switchover configuration, proxy/depooling, and search
-dependencies), rather than selecting by volume alone. This is a research
-selection rationale, not proof that the final collection is eligible or
-sufficient.
+The previous Wikitech-first plan was based on a documented incident-learning
+workflow, connected incident/runbook/task candidates, and a manageable pilot.
+That rationale remains useful only as an audit of the historical decision.
+It no longer authorizes Wikitech acquisition or inclusion in v1. The project
+scope has been explicitly corrected to Postmortems.app.
 
 ### Different corpus roles
 
 | Corpus | Intended role | Current evidence and boundary |
 |---|---|---|
-| Wikimedia Wikitech | Small curated **initial v1 pilot** of incident reports, relevant operations documentation, and only eligible follow-up references. | The plan and dossier identify candidate pages and a meaningful cross-document hypothesis. The current incident-documentation category reports 593 members, including draft and in-review subcategories; that changing discovery index is not itself a curated or eligible corpus. Phabricator task access/content rights remain separate unresolved checks. |
-| Postmortems.app | **Conditional external expansion/benchmark candidate**, not the v1 default. | Its pinned inventory is reproducibly audited and has 242 index records across 130 source hosts. The records point to heterogeneous external publishers; index-record licensing does not clear linked source content. Only a preliminary rights screen exists for 20 hosts/113 records after batch 2, and no source-page quality review is complete. |
+| Wikimedia Wikitech | **Out of v1 scope**; historical candidate only. | No Wikitech acquisition or inclusion is required or approved for v1. Existing historical research must not be silently mixed into the Postmortems.app freeze. |
+| Postmortems.app | **Intended v1 corpus**, potentially as an eligible subset. | Its pinned inventory is reproducibly audited and has 242 index records across 130 source hosts. Index licensing does not clear linked source content. Only preliminary rights screening and no source-page quality review is complete. |
 
 These collections could serve different evaluation purposes: Wikitech can
 exercise a deliberately connected operator-document/task/runbook workflow;
@@ -197,14 +191,11 @@ are excluded. Gate S and the later benchmark-quality gate remain separate.
 
 ### Scope conclusion
 
-Keep the Postmortems.app rights work as a **conditional expansion assessment**.
-It is valuable for evaluating possible later source diversity but does not
-replace Wikitech's approved initial role. At present, neither collection is
-ready to be called the frozen v1 corpus: Wikitech still needs its authorized
-subset and Gate S evidence, while Postmortems.app's publisher and page reviews
-are substantially incomplete. Do not begin ingestion or model/data processing
-for either source collection before the applicable corpus decision and rights
-gate.
+Keep the Postmortems.app work as the active v1 corpus-validation assessment.
+Do not begin ingestion or model/data processing until the eligible record
+subset is supported by publisher and individual-source evidence. Do not freeze
+a corpus, and do not add Wikitech, merely because this scope correction was
+approved. Wikitech-specific work is superseded from the v1 roadmap.
 
 ## Publisher research batch 2
 

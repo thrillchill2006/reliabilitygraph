@@ -6,8 +6,9 @@
 > **Decision status:** **Selected for corpus-validation pilot; graph-based architecture is conditional, not yet validated.**  
 > **Recommended repository location:** `docs/corpus/CORPUS_SPECIFICATION.md`  
 > **Working project name:** **ReliabilityGraph** — Evidence-Grounded Incident Intelligence for Distributed Systems  
-> **Primary corpus:** Wikimedia's public Wikitech incident reports and operations documentation.  
-> **Conditional expansion:** First-party availability and incident reports from GitHub, Cloudflare, and Google Cloud.
+> **Authoritative scope correction — 2 January 2027:** The primary and intended ReliabilityGraph v1 corpus is now **Postmortems.app**. Wikimedia Wikitech is no longer an approved initial corpus, competing v1 pilot, prerequisite, or required comparison. Wikitech material below is retained as historical superseded planning context and must not be added to v1 without a new explicit scope decision.
+>
+> **Conditional expansion:** A later, separately approved Postmortems.app generalization or cross-provider corpus is not part of v1 and has no precedence over source eligibility.
 
 ---
 
@@ -19,9 +20,19 @@
 
 **Problem:** engineers learning from historical outages must often assemble evidence from separate incident reports, operational guides, and change or follow-up records. A question may begin with a symptom—such as a service accepting connections but not allowing writes—rather than the identifier of the incident that explains it. The useful answer must identify relevant failures, distinguish their mechanisms, and trace actions to *actual supporting documents* without claiming that a proposed or completed task has necessarily eliminated the problem.
 
-**Primary research collection:** Wikimedia's public [Wikitech](https://wikitech.wikimedia.org/) engineering materials, beginning with a **small, deliberately curated collection of incident reports, runbooks, and eligible corrective-action references**. The pilot is intentionally narrow enough to permit careful validation.
+**Primary and intended v1 collection:** Postmortems.app's pinned 242-record incident index and, only after record-level review, its eligible original-source evidence.
 
-**Optional generalization collection:** detailed postmortems from **GitHub, Cloudflare, and Google Cloud**, added only after the initial evidence-retrieval hypothesis survives meaningful testing and relevant reuse conditions have been assessed.
+**Pinned upstream identity:**
+
+- Repository: [`icco/postmortems`](https://github.com/icco/postmortems)
+- Commit: `b784a45d3e5df12fd868fecc6f55c19dcf143776`
+- Git tree: `3f58190e75a9ef4e292be02a8cf2a0bcda46345a`
+- Repository record count: 242
+- Original source hosts: 130 distinct hosts
+
+The 242-record inventory is a candidate discovery index, not a complete licensed corpus and not itself primary incident evidence. The eligible v1 subset may be smaller than 242 records.
+
+**Optional later generalization:** other incident collections may be assessed only after v1 scope, source eligibility and the initial evidence-retrieval hypothesis are established. Wikitech is not a required intermediary.
 
 **Intended users:** backend engineers, site reliability engineers (SREs), platform engineers, AI-infrastructure engineers, and students of production system design. This is a **retrospective learning and research assistant**—not a live incident-response agent or an authoritative operational decision-maker.
 
@@ -29,10 +40,11 @@
 
 The following are **not** completed achievements:
 
-- A downloaded, licensed and curated final corpus of any predetermined size.
+- A downloaded, licensed and curated final Postmortems.app corpus of any predetermined size.
 - A validated set of 40, 50 or 100 gold-standard benchmark questions.
-- Successful automated acquisition of Wikitech via its API.
-- Unrestricted reuse of Phabricator task comments or of all commercial providers' report text.
+- Completion of publisher-level rights assessment for every host.
+- Completion of individual-page rights, availability and provenance review for every record.
+- Source-page content review and quality classification for every record.
 - A demonstrated gain from graph-guided retrieval over iterative/vector/hyperlink-based retrieval.
 - A justification for Neo4j, or for any particular graph database, over a relational evidence store.
 - A deployed application, production-grade retrieval accuracy, or measured time savings.
@@ -136,7 +148,52 @@ A **good** project will teach the mechanisms from the source text rather than si
 
 ---
 
-## 5. Primary corpus: Wikimedia Wikitech and related records
+## 5. Postmortems.app v1 source-selection specification
+
+### 5.1 Corpus identity and eligibility boundary
+
+The Postmortems.app collection is the intended v1 corpus. It consists of 242
+pinned upstream Markdown records, each with a stable UUID, source repository
+blob identity, original URL and original hostname. The collection is a
+discovery and candidate-selection index. It is not primary evidence and has no
+automatic rights clearance.
+
+An eligible v1 record must satisfy independently documented:
+
+1. original source identity and URL;
+2. current and historical publication/applicability;
+3. publisher and individual-page rights evidence;
+4. separate decisions for automated retrieval, processing, local storage and public redistribution;
+5. actual source-content review where retrieval is authorized;
+6. genuine software/infrastructure incident relevance;
+7. evidence quality and provenance adequate for the intended claim;
+8. inclusion reason or explicit exclusion/defer reason;
+9. source representation and checksum for any acquired page text.
+
+Records remain excluded when rights, availability, source identity or content
+quality is unresolved. The final manifest may contain fewer than 242 records
+and must list excluded/deferred records separately.
+
+### 5.2 Source provenance and reproducibility
+
+The manifest must preserve the upstream commit and tree identity, record UUID,
+source-record Git path and blob SHA, original and final URL, publisher,
+license/terms evidence, review date, reviewer, content hash, and acquisition
+method. It must not treat the upstream Markdown blob SHA or a historical
+transport report as a hash or rights determination for the original page.
+
+The manifest must have a deterministic record order and deterministic
+checksum. Revalidation must compare the manifest UUID set and source blob
+identity against the pinned upstream inventory.
+
+### 5.3 Historical superseded Wikitech section
+
+The following subsections describe the former Wikitech-first candidate dossier.
+They are preserved for research provenance and rationale history. They do not
+make Wikitech part of v1 and must not be used to add Wikitech pages or
+Phabricator records to the Postmortems.app freeze.
+
+## 5A. Historical Wikitech candidate dossier (superseded)
 
 ### 5.1 Corpus identity
 
@@ -234,7 +291,7 @@ By contrast, W3 involved a database process crash and protective database state;
 
 ---
 
-## 6. Conditional expansion: first-party cross-provider reliability postmortems
+## 6. Historical and later cross-provider expansion (not v1)
 
 ### 6.1 Why expansion is useful—but not the first ingestion step
 
@@ -345,7 +402,7 @@ A serious portfolio project should let another developer reproduce **which docum
 | Field | Purpose | Example / handling |
 |---|---|---|
 | `source_id` | Stable local identifier | `W3`, `X4`; internal IDs may be standardized later |
-| `publisher` | Authoritative publisher/operator | `Wikimedia`, `GitHub`, `Cloudflare`, `Google Cloud` |
+| `publisher` | Authoritative publisher/operator | Original source's publisher, not the Postmortems.app repository owner |
 | `canonical_url` | Link to original source | Full official URL |
 | `source_type` | Incident, runbook, task, archive, process doc | Do not mix these in evaluation |
 | `document_title` | Original title | As displayed by original page |
@@ -779,12 +836,11 @@ These pages are **documentation of supported mechanisms and obligations**, not e
 | Decision / question | Status | Reason |
 |---|---|---|
 | **Software-reliability evidence as the project domain** | **Selected** | High long-term engineering relevance and real source-grounded workflow |
-| **Wikimedia Wikitech as the initial source ecosystem** | **Selected for pilot** | Source-grounded examples, linked evidence, bounded acquisition |
-| **Read-only/write-availability as an initial case family** | **Selected as entry point, not sole topic** | Clearly distinguishable mechanisms and useful context pages |
-| **Additional Wikimedia mechanisms** | **Recommended** | Prevent overfitting one symptom |
-| **GitHub/Cloudflare/Google Cloud expansion** | **Conditional** | Tests vocabulary and cross-provider generalization |
-| **Phabricator task ingestion** | **Blocked pending access/rights review** | Key task content not independently retrieved here |
-| **Automatic wiki ingestion** | **Unverified** | Official API is documented; successful acquisition not established |
+| **Postmortems.app as the intended v1 corpus** | **Selected; freeze not complete** | Pinned 242-record inventory provides the intended candidate collection; source eligibility remains unverified |
+| **Wikimedia Wikitech as the initial source ecosystem** | **Superseded as a v1 decision** | Retained only as historical planning context; no Wikitech prerequisite or competing v1 pilot |
+| **Postmortems.app eligible v1 subset** | **Open** | Rights, availability, provenance and content quality require record-level review |
+| **Remaining 129 records across 110 hosts** | **Unassessed** | Continue bounded publisher-level review, then individual-page review |
+| **Wikitech/Phabricator ingestion** | **Out of v1 scope** | Requires a later explicit scope decision |
 | **Graph-guided retrieval value** | **Unproven** | Requires comparison with strong non-graph retrieval |
 | **Neo4j or another graph database** | **Not decided** | Representation benefit does not prove database benefit |
 | **Production deployment** | **Not yet implemented** | Requires architecture, licensing, testing and hosting decisions |
@@ -792,7 +848,7 @@ These pages are **documentation of supported mechanisms and obligations**, not e
 
 ### Final recommendation
 
-> **Use the Wikimedia reliability-evidence pilot as the first corpus-validation project, with cross-provider GitHub, Cloudflare and Google Cloud postmortems reserved as an earned generalization phase. The core thesis to test is complete, faithful recovery of historical incident-to-mechanism-to-action evidence—not that every incident needs a graph or that Graph RAG must win.**
+> **Use the pinned Postmortems.app collection as the intended v1 corpus-validation project. Freeze only a demonstrably eligible subset after record-level rights, provenance and content-quality review. Wikimedia Wikitech and cross-provider collections are not v1 prerequisites and must not be combined with this corpus without a later explicit scope decision.**
 >
 > **Do not begin a large graph ingestion until source access, source rights, meaningful multi-document questions, and a real baseline comparison justify doing so.**
 
@@ -800,4 +856,4 @@ These pages are **documentation of supported mechanisms and obligations**, not e
 
 ### Document maintenance note
 
-This dossier is an **as-of-4-November-2026 selection record**, not a live status dashboard. Before turning any proposed source into benchmark data, reconfirm its URL, source status, revision, license, access method, and evidence. Record that review in the project's future manifest and update this file when a material decision changes. Source claims are traceable through the official links above; no benchmark or deployment results have been invented.
+This dossier is an **as-of-4-November-2026 selection record revised for Postmortems.app scope on 2-January-2027**, not a live status dashboard. Its historical Wikitech sections remain documented but superseded. Before turning any Postmortems.app record into benchmark data, reconfirm its URL, source status, revision, license, access method, and evidence. Record that review in the rights register and future manifest; no benchmark or deployment result is established by this document.

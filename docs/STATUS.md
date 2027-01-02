@@ -252,15 +252,16 @@ Publisher rights research is recorded in
 source-page bodies were not retrieved and no content-quality rating was
 assigned. The remaining 129 records span 110 hosts.
 
-The scope assessment confirms the existing roadmap's Wikimedia Wikitech
-first-party pilot as v1 and Postmortems.app as a separate conditional
-expansion. Neither collection is frozen: Wikitech still needs its bounded,
-eligible subset and Gate S evidence; Postmortems.app still needs publisher and
-page-level rights review plus source-quality inspection. No ingestion is
-authorized by this screening.
+The project scope was corrected on 2027-01-02: **Postmortems.app is the
+intended ReliabilityGraph v1 corpus**. The former Wikimedia Wikitech-first
+designation is superseded and retained only as historical planning context.
+Wikitech is not a v1 prerequisite, alternative pilot or required comparison.
+The Postmortems.app eligible subset is not frozen; publisher and page-level
+rights review, source-quality inspection and a deterministic manifest remain
+required. No ingestion is authorized by this screening.
 
-PR #7 remains open against `main`. Its updated head
-`a3624e6092dcfc2dd48581a1d0e10123db86bc8d` passed the `verify` check in
-GitHub Actions run `53283902302` on 2027-01-02. The workflow completed
+PR #7 remains open against `main`. Its current head
+`21819f1f01c7b11d84b376a08390798a85662895` passed the `verify` check in
+GitHub Actions run `53283975517` on 2027-01-02. The workflow completed
 `uv sync --frozen --extra app`, Ruff, Pyright, pytest, and secret scanning
 successfully. No merge was performed.
