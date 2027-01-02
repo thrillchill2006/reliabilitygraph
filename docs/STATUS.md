@@ -269,7 +269,38 @@ git diff --check
 No output; clean
 ```
 
-GitHub CI has not yet been checked for this branch.
+PR #8 is open on the prior eligibility-only head
+`9e8186d3185618dd32e7c9cd70721fbaeec62abc`; its `verify` check passed in
+Actions run `53305073730`. No CI result is claimed for the parser changes
+below, which have not yet been pushed.
+
+## Synthetic rights-gated parsing
+
+Added `src/reliabilitygraph/ingestion.py` for deterministic Markdown section
+parsing and bounded overlapping chunking. It accepts an `EligibleRecord`,
+revalidates its four permission dimensions and provenance, and preserves
+source/version hashes, rights evidence, attribution, review metadata, section
+paths, paragraph-local offsets, and stable chunk IDs. It performs no network
+requests and opens no files. The tests use labelled synthetic text only; no
+Postmortems.app content was read or ingested.
+
+The actual source-level gate still excludes all 242 Postmortems.app records, so
+the parser has no authorized production input yet.
+
+Observed validation before publishing parser changes:
+
+```text
+uv run pytest
+118 passed, 1 Starlette/AnyIO deprecation warning
+uv run ruff check .
+All checks passed
+uv run pyright
+0 errors, 0 warnings, 0 informations
+uv run python scripts/check_secrets.py
+No known credential patterns found
+git diff --check
+No output; clean
+```
 
 ## Working rules
 

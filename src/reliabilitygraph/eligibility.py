@@ -107,14 +107,17 @@ def _valid_url(value: str, *, schemes: set[str]) -> bool:
         return False
 
 
-def _validate_identity(row: dict[str, str | None], line_number: int) -> str:
+def _validate_identity(
+    row: dict[str, str | None], line_number: int | None
+) -> str:
+    location = f"line {line_number}" if line_number is not None else "manifest record"
     record_uuid = _value(row, "record_uuid")
     try:
         parsed_uuid = uuid.UUID(record_uuid)
     except (ValueError, AttributeError) as error:
-        raise ValueError(f"line {line_number}: invalid record_uuid") from error
+        raise ValueError(f"{location}: invalid record_uuid") from error
     if str(parsed_uuid) != record_uuid:
-        raise ValueError(f"line {line_number}: record_uuid is not canonical")
+        raise ValueError(f"{location}: record_uuid is not canonical")
 
     raw_path = _value(row, "source_record_path")
     relative_path = PurePosixPath(raw_path)
@@ -125,19 +128,19 @@ def _validate_identity(row: dict[str, str | None], line_number: int) -> str:
         or "\\" in raw_path
         or relative_path.as_posix() != raw_path
     ):
-        raise ValueError(f"line {line_number}: invalid source_record_path")
+        raise ValueError(f"{location}: invalid source_record_path")
 
     blob_sha = _value(row, "source_record_git_blob_sha")
     if re.fullmatch(r"[0-9a-f]{40}", blob_sha) is None:
-        raise ValueError(f"line {line_number}: invalid source record blob SHA")
+        raise ValueError(f"{location}: invalid source record blob SHA")
 
     source_url = _value(row, "original_source_url")
     if not _valid_url(source_url, schemes={"http", "https"}):
-        raise ValueError(f"line {line_number}: invalid original_source_url")
+        raise ValueError(f"{location}: invalid original_source_url")
     parsed_url = urlsplit(source_url)
     host = _value(row, "original_source_host").lower()
     if not host or host != (parsed_url.hostname or "").lower():
-        raise ValueError(f"line {line_number}: source host does not match URL")
+        raise ValueError(f"{location}: source host does not match URL")
     return record_uuid
 
 
@@ -191,6 +194,42 @@ def _exclusion_reasons(row: dict[str, str | None]) -> list[str]:
     return reasons
 
 
+def validate_eligible_record(record: EligibleRecord) -> None:
+    """Revalidate a manifest record before downstream parsing or storage."""
+    permission_names = {
+        "automated_retrieval": "automated_retrieval_permission",
+        "processing": "processing_permission",
+        "local_storage": "local_storage_permission",
+        "public_redistribution": "public_redistribution_permission",
+    }
+    permissions = record["permissions"]
+    row: dict[str, str | None] = {
+        "record_uuid": record["record_uuid"],
+        "source_record_path": record["source_record_path"],
+        "source_record_git_blob_sha": record["source_record_git_blob_sha"],
+        "original_source_url": record["original_source_url"],
+        "original_source_host": record["original_source_host"],
+        "source_page_revision": record["source_page_revision"],
+        "original_content_sha256": record["original_content_sha256"],
+        "rights_review_status": record["rights_review_status"],
+        "license_or_terms_url": record["license_or_terms_url"],
+        "attribution_requirements": record["attribution_requirements"],
+        "rights_decision": record["rights_decision"],
+        "reviewer": record["reviewer"],
+        "reviewed_at_utc": record["reviewed_at_utc"],
+        "notes": record["evidence_notes"],
+    }
+    for permission_name, field_name in permission_names.items():
+        row[field_name] = permissions.get(permission_name)
+
+    _validate_identity(row, None)
+    reasons = _exclusion_reasons(row)
+    if set(permissions) != set(permission_names):
+        reasons.append("permission_dimensions_incomplete")
+    if reasons:
+        raise ValueError(f"record is not eligible: {', '.join(sorted(reasons))}")
+
+
 def inspect_rights_register(csv_path: Path) -> EligibilityReport:
     """Validate identities and build a deterministic, rights-filtered manifest."""
     with csv_path.open(encoding="utf-8-sig", newline="") as stream:
@@ -232,9 +271,11 @@ def inspect_rights_register(csv_path: Path) -> EligibilityReport:
                     "source_page_revision": _value(row, "source_page_revision"),
                     "original_content_sha256": _value(
                         row, "original_content_sha256"
-                    ),
-                    "rights_review_status": _value(row, "rights_review_status"),
-                    "rights_decision": _value(row, "rights_decision"),
+                    ).lower(),
+                    "rights_review_status": _value(
+                        row, "rights_review_status"
+                    ).lower(),
+                    "rights_decision": _value(row, "rights_decision").lower(),
                     "license_or_terms_url": _value(row, "license_or_terms_url"),
                     "attribution_requirements": _value(
                         row, "attribution_requirements"
